@@ -1017,7 +1017,7 @@ body.herovis #pinpill{opacity:0;transform:translateY(-6px) scale(.96);pointer-ev
 .tt-r small{display:block;font-size:11px;color:var(--sub);margin-top:3px}
 .dchip{border-color:transparent;background:none}
 .dchip:hover{background:var(--card)}
-.kwall.editing .tile.filled .ectl::after{content:'這一排沒排滿，這張自動加寬補滿';flex-basis:100%;font-size:11px;font-weight:700;color:var(--mu)}
+.kgap{border:1.5px dashed var(--hl);border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--mu);min-height:80px}
 .bgrid>.stats>div:not(.bctl){display:flex;flex-direction:column;justify-content:center}
 /* ===== 2026-12 改版 ===== */
 .frs{display:block;margin-top:10px;font-size:11px;font-weight:500;color:var(--mu)}
@@ -1036,7 +1036,7 @@ body.herovis #pinpill{opacity:0;transform:translateY(-6px) scale(.96);pointer-ev
 .dring .dr-o{animation-duration:1.1s}
 @keyframes drin{from{stroke-dashoffset:var(--c)}to{stroke-dashoffset:var(--o)}}
 /* 打卡預留的小標籤 */
-.ckt{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;border-radius:999px;padding:0 7px;margin-top:4px}
+.ckt{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;border-radius:999px;padding:0 7px;margin-top:6px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;line-height:18px}.ckt svg{flex:none}
 .ckt.ok{color:#2F5A2C;background:#E3EEE1}.ckt.mu{color:#6F655F;background:#F3EEE6}.ckt.bad{color:#C9442F;background:#FBE3DE}
 .tl-clk{position:absolute;bottom:3px;height:3px;border-radius:2px;background:var(--ink);opacity:.85}
 .ckres{font-size:11px;color:#B5651D;border:1.5px dashed #E39A4B;border-radius:999px;padding:1px 8px;margin-top:5px;display:inline-block;font-weight:600}
@@ -2670,11 +2670,14 @@ function bMeasure(el){if(el.style.display==='none')return;const bg=parseFloat(ge
 /* 每一列如果沒排滿，最後一張自動加寬補滿，不留空洞 */
 function fillRows(g,ph){
  const cols=ph?2:12,kw=g.classList.contains('kwall');
+ g.querySelectorAll(':scope>.kgap').forEach(x=>x.remove());
  const items=[...g.children].filter(c=>!c.classList.contains('kguide')&&c.style.display!=='none'&&(kw?(c.classList.contains('tile')||c.classList.contains('khead')):!!c.dataset.blk));
  const base=c=>{if(kw){if(c.classList.contains('khead'))return cols;return Math.min(cols,parseInt(getComputedStyle(c).getPropertyValue(ph?'--ph':'--pc'))||cols)}return Math.min(cols,+(ph?c.dataset.ph:c.dataset.pc)||cols)};
  let row=[],sum=0;
  const close=()=>{if(!row.length)return;const last=row[row.length-1],gap=cols-sum;row.forEach(([c,n])=>{if(kw)c.style.gridColumn='';else c.style.gridColumn='span '+n;c.classList.remove('filled')});
-  if(gap>0&&!(kw&&last[0].classList.contains('khead'))){last[0].style.gridColumn='span '+(last[1]+gap);last[0].classList.add('filled')}row=[];sum=0};
+  if(gap>0&&!(kw&&last[0].classList.contains('khead'))){
+   if(kw){if(g.classList.contains('editing')){const h=document.createElement('div');h.className='kgap';h.style.gridColumn='span '+gap;h.textContent=ph?'這排還空半格':'這排還空 '+({3:'¼',4:'⅓',6:'½',8:'⅔',9:'¾'}[gap]||gap+'/12')+' 寬';last[0].after(h)}}
+   else{last[0].style.gridColumn='span '+(last[1]+gap);last[0].classList.add('filled')}}row=[];sum=0};
  items.forEach(c=>{const n=base(c);if(kw&&c.classList.contains('khead')){close();c.style.gridColumn='';return}if(sum+n>cols)close();row.push([c,n]);sum+=n});close();
 }
 function applyBlocks(root){
@@ -3530,10 +3533,17 @@ function clockPaint(){clearTimeout(clkPT);clkPT=setTimeout(()=>{if(EDIT||documen
 setInterval(()=>{if(CLK.state==='ok'&&!document.hidden){clockBuild()}},60000);
 
 /* 覆蓋原本預留的打卡判斷 */
+function clkShort(s){
+ if(s.k==='rest')return s.t.replace('休息中・還有 ','休息 ');
+ if(s.k==='late'){if(s.noOut)return'沒打下班';if(s.over!=null)return'超時 '+s.over+' 分';if(s.late!=null)return s.late>=60?'晚 '+Math.floor(s.late/60)+' 時':'晚 '+s.late+' 分'}
+ if(s.k==='done')return'下班 '+clkHH(s.out);
+ if(s.k==='ok')return clkHH(s.in)+' 到';
+ return s.t;
+}
 function clkTag(n){
  if(!clkLive())return'';const c=clkOf(n);if(!c||!c.st)return'';const s=c.st;
  const cls=s.k==='late'?'bad':s.k==='ok'||s.k==='rest'?'ok':'mu';
- return`<span class="ckt ${cls}">${s.k==='ok'?TICK('#2F5A2C',9):''}${esc(s.t)}</span>`;
+ return`<span class="ckt ${cls}" title="${esc(s.t)}">${s.k==='ok'?TICK('#2F5A2C',9):''}${esc(clkShort(s))}</span>`;
 }
 function clkAlerts(now){
  if(CLK.state!=='ok')return[];const al=[],url=CLK_URL+'#admin';
