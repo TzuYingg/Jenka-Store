@@ -3607,7 +3607,7 @@ function paperAlerts(now){
   .sort((a,b)=>(a.due||'9').localeCompare(b.due||'9'))
   .map(s=>({w:1,t:s.title,s:'早報・'+(s.due?(s.due===td?'今天到期':md(s.due)+' 前'):'緊急'),go:'paper',goName:'看早報',pdone:s.id,pd:s.date}));
 }
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-go="paper"]');if(!b)return;if(b.dataset.pd)paperOpenDate(b.dataset.pd);else{PV.d=null;PV.err=false}},true);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-go="paper"],[data-tab="paper"]');if(!b)return;if(b.dataset.pd)paperOpenDate(b.dataset.pd);else if(PV.d){PV.d=null;PV.err=false;if(PAGE==='paper')paperRefresh()}},true);
 const pDone=s=>{const n=Math.max(1,(s.actions||[]).length);for(let i=0;i<n;i++)if(!pTick(s.id,i))return false;return true};
 function paperDone(id){
  const s=[...((PAPER.d||{}).stories||[]),...((PV.d||{}).stories||[]),...paperUrgents()].find(x=>x.id===id);if(!s)return;
