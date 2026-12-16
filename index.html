@@ -1356,6 +1356,28 @@ body.herovis #pinpill{opacity:0;transform:translateY(-6px) scale(.96);pointer-ev
 .pbr span{font-size:12px;color:#6F655F;font-weight:700}.pbr b{font-weight:500}.pbr a{font-size:12px;color:#6F655F;text-decoration:none;white-space:nowrap}
 @media (max-width:640px){.paperc.pfull{padding:16px 14px}.paperc.pfull .pmast>b{font-size:30px}.paperc.pfull .pst.plead h3{font-size:21px}.pbr{grid-template-columns:1fr;gap:2px}}
 .torow{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid #F3EEE6}.torow b{flex:1;font-size:14px}.tonum{width:20px;color:#9A8F88;font-size:12px}.tobtn{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;border:1px solid #EADFD2;background:#fff;font:inherit;font-size:15px;cursor:pointer;color:#221815}.tobtn:disabled{opacity:.3;cursor:default}
+.nsums{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.nsum{display:block;background:#fff;border:1px solid var(--ln,#EADFD2);border-radius:18px;padding:14px 16px;min-width:0;color:inherit;text-decoration:none;transition:transform .3s,box-shadow .3s}
+a.nsum:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(34,24,21,.08)}
+.nsh{display:flex;align-items:center;gap:7px;font-size:13px}.nsh i{width:10px;height:10px;border-radius:3px;flex:none}.nsh span{margin-left:auto;font-size:11px;color:#6F655F}
+.nst{font-size:16px;font-weight:900;margin-top:8px;line-height:1.35}
+.nsum.al .nst{color:#C9442F}
+.nsb{font-size:12px;color:#6F655F;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.nhead>b{font-size:18px}
+.nrng{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.nrng button{height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--ln,#EADFD2);background:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer;color:#221815}
+.nrng button.on{background:#221815;color:#fff;border-color:#221815}
+.nday{width:auto!important;max-width:150px;height:30px;border-radius:999px;border:1px solid var(--ln,#EADFD2);background:#fff;font:inherit;font-size:13px;padding:0 10px;color:#221815}
+.nday-h{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:900;margin:14px 0 2px}.nday-h span{flex:1;height:1px;background:var(--ln,#EADFD2)}
+.nrow{display:grid;grid-template-columns:104px 60px 1fr;gap:14px;align-items:start;padding:12px 4px;border-top:1px solid #F3EEE6}
+.nrow time{font-size:13px;color:#6F655F;padding-top:2px}
+.nsys{font-size:12px;font-weight:700;border-radius:6px;padding:2px 0;text-align:center}
+.nbody{min-width:0}.nbody b{font-size:14.5px}.nbody>span{font-size:13px;color:#6F655F;margin-left:10px}
+.nrow.al .nbody b{color:#C9442F}
+.nlines div{font-size:12px;color:#6F655F;padding-left:10px;border-left:2px solid #E4DCD0;margin-top:4px}
+@media (max-width:899px){.nsums{grid-template-columns:1fr 1fr;gap:10px}.nsum{padding:12px 13px}.nst{font-size:15px}
+ .nrow{grid-template-columns:46px 42px 1fr;gap:8px}.nrow time{font-size:12px;line-height:1.4}.nrow .nsys{font-size:11px}
+ .nbody>span{display:block;margin:3px 0 0}.nrng{margin-left:0;width:100%}}
 </style>
 </head>
 <body>
@@ -3073,24 +3095,9 @@ function bindLists(root){
 
 /* ---------- 打卡（預留）：打卡系統上線後寫到 jenka-clock/<日期>/<名字> ---------- */
 const BRK_DEF={'玟汝':{over:5,minus:.5},'智皓':{over:5,minus:.5},'曉愛':{over:0,minus:0}};
-function brkRules(){return Object.assign({},BRK_DEF,S.brk||{})}
 const clkLive=()=>CLK.state==='ok'&&OPS.clk&&Object.keys(OPS.clk).length>0;
 function clkOf(n){if(!clkLive())return null;const a=animalKeyOf(n);return OPS.clk[n]||Object.entries(OPS.clk).map(([k,v])=>animalKeyOf(k)===a&&a?v:null).find(Boolean)||null}
 const clkT=v=>{if(!v)return'';if(typeof v==='number'){const d=new Date(v);return pad(d.getHours())+':'+pad(d.getMinutes())}return String(v).slice(0,5)};
-function clkTag(n,startMin){
- if(!clkLive())return'';const c=clkOf(n);
- if(c&&(c.in||c.inAt))return`<span class="ckt ok">${TICK('#2F5A2C',9)}${clkT(c.in||c.inAt)} 到</span>`;
- if(startMin!=null&&nowMin()>=startMin+15)return`<span class="ckt bad">還沒到</span>`;
- return'';
-}
-function clkAlerts(now){
- if(!clkLive())return[];const st=staffing(now);if(!st)return[];const t=nowMin(),al=[];
- st.rows.forEach(x=>{if(!x.segs.length)return;const s=Math.min(...x.segs.map(p=>p[0])),e=Math.max(...x.segs.map(p=>p[1])),c=clkOf(x.name);
-  if(!(c&&(c.in||c.inAt))&&t>=s+15&&t<e)al.push({w:1,t:`${x.name} ${hm(s)} 的班還沒打卡`,s:`打卡・已經過了 ${t-s} 分鐘`});
-  if(c&&(c.in||c.inAt)&&!(c.out||c.outAt)&&t>=Math.max(e,870)+5)al.push({w:1,t:`${x.name} 還沒打下班卡`,s:'打卡・14:30 後還沒打'})});
- Object.entries(OPS.clkFix||{}).forEach(([n,v])=>{if(v&&!v.ok)al.push({w:1,t:`${n} 申請補打卡`,s:'打卡・等妳確認'})});
- return al;
-}
 /* ---------- 點貨系統的缺貨通報 ---------- */
 function stockAlerts(){
  return(OPS.low||[]).map(x=>{const sy=sysById('stock');return{w:1,t:`${x.name} 缺貨通報${x.qty!=null&&x.qty!==''?`（剩 ${x.qty}${x.unit||''}）`:''}`,s:`點貨・${x.by?x.by+' ':''}${md(x.date)}${x.time?' '+x.time:''} 回報`,url:sy&&usable(sy)?sy.url:'',urlName:'打開點貨'}});
@@ -3214,32 +3221,6 @@ function maybeParty(){
 /* =========================================================
    動態頁：時間軸＋資料有沒有抓到
    ========================================================= */
-function newsBody(now){
- const leave=sysById('leave');
- const all=allLogs(),logs=NFIL?all.filter(x=>(x.sys||'排休')===NFIL):all,cnt=n=>all.filter(x=>(x.sys||'排休')===n).length;
- let tl=`<div class="panel" data-rv data-blk="tl" data-bname="最近兩週" data-pc="8" data-ph="2"><div class="ph"><b>最近兩週</b>${usable(leave)?`<a href="${esc(leave.url)}" target="_blank" rel="noopener">打開排休 ↗</a>`:''}</div>
- <div class="nfil" role="group" aria-label="只看某個系統">${[['','全部',all.length],['排休','排休',cnt('排休')],['點貨','點貨',cnt('點貨')],['備料','備料',cnt('備料')],['煮茶','煮茶',cnt('煮茶')],['打卡','打卡',cnt('打卡')]].map(([k,n,c])=>`<button data-nfil="${k}" class="${NFIL===k?'on':''}" aria-pressed="${NFIL===k}">${n}<small>${c}</small></button>`).join('')}</div>`;
- if(!FEED.ok&&!EVS.at)tl+=`<p class="tip">${FEED.err?'暫時讀不到動態，稍後會再試。':'正在讀取各系統動態…'}</p>`;
- else if(!logs.length)tl+=`<p class="tip">${NFIL==='備料'?'備料系統更新後，打勾完成的工作會出現在這裡。':'最近兩週還沒有新動態。'}</p>`;
- if(logs.length){tl+=`<div class="tl">`;let last='';
-  logs.forEach(x=>{const d=new Date(x.ts||0),k=ymd(d);
-   if(k!==last){last=k;const lbl=k===ymd(now)?'今天':k===ymd(addD(now,-1))?'昨天':`${d.getMonth()+1}/${d.getDate()}（${WK[d.getDay()]}）`;tl+=`<div class="tday">${lbl}</div>`}
-   tl+=evRow(x,seenIds&&x.action&&!seenIds.has(x.id))});
-  tl+=`</div>`}
- tl+=`</div>`;
- const src=[['排休',FEED.err?['bad','抓不到']:FEED.at?['',hhmmOf(FEED.at)+' 更新']:['','讀取中']],
-  ['點貨',OPS.src&&OPS.src.stock===false?['bad',OPS.stale&&OPS.stale.stock?'抓不到・先用 '+hhmmOf(OPS.stale.stock)+' 的資料':'抓不到']:OPS.at?['',hhmmOf(OPS.at)+' 更新']:['','讀取中']],
-  ['備料',OPS.src&&OPS.src.prep===false?['bad',OPS.stale&&OPS.stale.prep?'抓不到・先用 '+hhmmOf(OPS.stale.prep)+' 的資料':'抓不到']:OPS.at?['',hhmmOf(OPS.at)+' 更新']:['','讀取中']],
-  ['煮茶',OPS.src&&OPS.src.tea===false?['bad',OPS.stale&&OPS.stale.tea?'抓不到・先用 '+hhmmOf(OPS.stale.tea)+' 的資料':'抓不到']:OPS.at?['',hhmmOf(OPS.at)+' 更新']:['','讀取中']],
-  ['記帳',FST.status==='locked'?['','上鎖（到營運頁開）']:FST.status==='err'?['bad','抓不到']:FST.at?['',hhmmOf(FST.at)+' 更新']:['','讀取中']],
-  ['打卡',CLK.state==='ok'?['',hhmmOf(CLK.at)+' 更新']:CLK.state==='err'?['bad','抓不到']:CLK.state==='login'?['res','到設定登入']:['','讀取中']]];
- const sp=`<div class="panel" data-rv data-blk="srcs" data-bname="資料有沒有抓到" data-pc="4" data-ph="2"><div class="ph"><b>資料有沒有抓到</b></div>${src.map(([n,[k,t]])=>`<div class="srow2"><b>${n}</b><span class="${k}">${esc(t)}</span></div>`).join('')}<p class="tip" style="margin:12px 0 0">抓不到的時候，首頁那張卡也會寫「抓不到」，不會顯示 0，免得以為大家都沒做。</p></div>`;
- return`<div class="bgrid fx">${tl}${sp}</div>`;
-}
-function pageNews(){
- const now=new Date(),pc=pinCount(now);
- return`<div class="phead" style="view-transition-name:card-news"><span class="eb">Updates</span><h1>最近兩週發生的事</h1><p>上面是今天的早報，下面是各系統自動寫進來的紀錄。${pc?`要妳處理的 ${pc} 件在右上角。`:'要妳處理的事在右上角。'}</p></div>${paperCardHTML()}<div id="newsBody">${newsBody(now)}</div>`;
-}
 
 /* =========================================================
    本月頁
@@ -3306,6 +3287,8 @@ function bindNew(root){bindLists(root);bindCar(root);bindPaper(root);bindMonth(r
  root.querySelectorAll('[data-dview]').forEach(b=>b.onclick=e=>{e.stopPropagation();DVIEW=b.dataset.dview;renderPage({calm:true})});
  root.querySelectorAll('[data-dwk]').forEach(b=>b.onclick=e=>{e.stopPropagation();const v=+b.dataset.dwk;DWOFF=v===0?0:DWOFF+v;renderPage({calm:true})});
  root.querySelectorAll('[data-nfil]').forEach(b=>b.onclick=e=>{e.stopPropagation();NFIL=b.dataset.nfil;renderPage({calm:true})});
+ root.querySelectorAll('[data-nrange]').forEach(b=>b.onclick=e=>{e.stopPropagation();NRANGE=b.dataset.nrange;renderPage({calm:true})});
+ {const sd=root.querySelector('#nDay');if(sd)sd.onchange=()=>{NRANGE=sd.value?'d:'+sd.value:'2';renderPage({calm:true})}}
  root.querySelectorAll('.trk-b').forEach(b=>b.onclick=e=>{e.stopPropagation();b.focus()});
 }
 
@@ -3595,26 +3578,6 @@ function paperAlerts(now){
  return d.stories.filter(s=>s.level==='urgent').filter(s=>!(s.actions||[]).length||!(s.actions||[]).every((a,i)=>pTick(s.id,i))).filter(s=>!(S.paperSeen||{})[s.id]||(s.actions||[]).length)
   .map(s=>({w:1,t:s.title,s:'早報・'+(s.due?md(s.due)+' 前':'緊急'),go:'paper',goName:'看早報'}));
 }
-function paperCardHTML(){
- if(!PAPER.d)return`<div class="paperc"><div class="pmast"><b>庄腳早報</b></div><div class="tip" style="text-align:center;padding:14px 0">${PAPER.err?'今天的早報還沒出刊，或暫時讀不到。':'讀取中…'}</div></div>`;
- const d=PAPER.d,st=d.stories||[],U=st.filter(s=>s.level==='urgent'),I=st.filter(s=>s.level==='important'),R=st.filter(s=>s.level==='ref');
- const dt=new Date(d.date+'T00:00:00+08:00'),old=ymd(new Date())!==d.date;
- const lv=(l,x='')=>`<span class="plv ${{urgent:'lu',important:'li',ref:'lr'}[l]}"><i></i>${PLV[l]}${x}</span>`;
- const acts=s=>(s.actions||[]).map((a,i)=>`<button class="ptodo${pTick(s.id,i)?' on':''}" data-ptick="${esc(s.id)}|${i}" type="button"><span class="pbx">${pTick(s.id,i)?TICK('#fff',10):''}</span><span>${esc(a.text)}${a.due?`<small>${md(a.due)} 前</small>`:''}</span></button>`).join('');
- const pts=s=>(s.key||[]).map(t=>`<div class="ppt">${esc(t)}</div>`).join('');
- const srcs=s=>(s.sources||[]).map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)}・${md(x.date)} ↗</a>`).join('');
- const full=(s,cls)=>`<div class="pst ${cls}"><div class="pkk">${lv(s.level,s.due?'・'+md(s.due)+' 前':'')}<span>${esc(s.kicker)}</span></div><h3>${esc(s.title)}</h3>${s.deck?`<p class="pdeck">${esc(s.deck)}</p>`:''}
-  <div class="pcols"><div><h4>重點說明</h4>${pts(s)}</div>${(s.actions||[]).length?`<div class="pact"><h4>店內注意</h4>${acts(s)}</div>`:''}<div class="psrc"><h4>來源參考</h4>${srcs(s)}</div></div></div>`;
- const fold=s=>`<details class="pst pfold"><summary><div class="pkk">${lv(s.level,s.due?'・'+md(s.due)+' 前':'')}<span>${esc(s.kicker)}</span></div><h3>${esc(s.title)}</h3><div class="ppt1">${esc((s.key||[])[0]||s.deck||'')}</div><span class="pmore">看店內注意與來源</span></summary>
-  <div class="pcols">${(s.key||[]).length>1?`<div><h4>重點說明</h4>${pts(s)}</div>`:''}${(s.actions||[]).length?`<div class="pact"><h4>店內注意</h4>${acts(s)}</div>`:''}<div class="psrc"><h4>來源參考</h4>${srcs(s)}</div></div></details>`;
- const lead=U[0];
- return`<div class="paperc"><div class="pmast"><b>庄腳早報</b><div class="pline"><span>${dt.getMonth()+1} 月 ${dt.getDate()} 日 星期${WK[dt.getDay()]}${old?'・不是今天的':''}</span><button class="plink" data-go="paper" type="button">看整份早報 →</button></div></div>
- <div class="psum">今天 ${st.length} 則：${U.length?lv('urgent',' '+U.length):''}${I.length?lv('important',' '+I.length):''}${R.length?lv('ref',' '+R.length):''}${U.length?'':'<span class="tip" style="margin:0">今天沒有緊急的事</span>'}</div>
- ${lead?full(lead,'plead'):''}${U.slice(1).concat(I).map(fold).join('')}
- ${R.length?`<div class="pbrief"><b>簡訊</b>${R.map(s=>`<a href="${esc((s.sources||[{}])[0].url||paperBase())}" target="_blank" rel="noopener">${esc(s.title)}</a>`).join('')}</div>`:''}
- ${d.peers&&(d.peers.items||[]).length?`<details class="pst pfold"><summary><div class="pkk"><span>同業動態・${md(d.peers.week)} 那週</span></div><h3>${d.peers.items.slice(0,3).map(p=>esc(p.brand)).join('、')}${d.peers.items.length>3?' 等':''}</h3><span class="pmore">展開看 ${d.peers.items.length} 則</span></summary>${d.peers.items.map(p=>`<div class="ppeer"><b>${esc(p.brand)}</b><span>${esc(p.text)}</span><a href="${esc(p.url)}" target="_blank" rel="noopener">${md(p.date)} ↗</a></div>`).join('')}</details>`:''}
- </div>`;
-}
 function bindPaper(root){
  const sel=(root||document).querySelector('#pDate');if(sel)sel.onchange=()=>paperOpenDate(sel.value);
  (root||document).querySelectorAll('[data-ptick]').forEach(b=>b.onclick=e=>{e.preventDefault();const[sid,i]=b.dataset.ptick.split('|');S.paperTick=S.paperTick||{};const a=(S.paperTick[sid]||[]).slice();a[+i]=!a[+i];S.paperTick[sid]=a;
@@ -3652,6 +3615,66 @@ function pagePaper(){
  ${R.length?`<div class="pbh">簡訊<small>知道就好，不用處理</small></div>${R.map(s=>`<div class="pbr"><span>${esc(s.kicker)}</span><b>${esc(s.title)}</b>${(s.sources||[])[0]?`<a href="${esc(s.sources[0].url)}" target="_blank" rel="noopener">${esc(s.sources[0].name)}・${md(s.sources[0].date)} ↗</a>`:''}</div>`).join('')}`:''}
  ${d.peers&&(d.peers.items||[]).length?`<div class="pbh">同業動態<small>${md(d.peers.week)} 那週整理・每週一更新</small></div>${d.peers.items.map(p=>`<div class="ppeer"><b>${esc(p.brand)}</b><span>${esc(p.text)}</span><a href="${esc(p.url)}" target="_blank" rel="noopener">${md(p.date)} ↗</a></div>`).join('')}`:''}
  <div class="tip" style="margin-top:16px">內容由 Claude 搜尋公開新聞整理，數字與日期以原文為準。</div></div>`;
+}
+
+/* ---------- 動態（改版）：上排各系統今天的狀況＋合併後的時間軸 ---------- */
+let NRANGE='2';
+const NSC={'排休':'#DDEBE1','打卡':'#C2D9C9','備料':'#EDD69A','煮茶':'#F6E9C3','點貨':'#F0C2AD','記帳':'#C3D7EC'};
+const nAlert=x=>!!((x.tg&&x.tg[1]==='w')||x.action==='clApply'||x.action==='leaveApply');
+function nGroups(logs){
+ const out=[];
+ logs.forEach(x=>{const sys=x.sys||'排休',k=ymd(new Date(x.ts||0)),g=out[out.length-1];
+  if(g&&!nAlert(x)&&!g.alert&&sys!=='排休'&&g.sys===sys&&g.day===k&&(g.from-(x.ts||0))<=30*60000){g.items.push(x);g.from=x.ts||0}
+  else out.push({sys,day:k,to:x.ts||0,from:x.ts||0,items:[x],alert:nAlert(x)})});
+ return out;
+}
+const hhm=ts=>{const d=new Date(ts);return pad(d.getHours())+':'+pad(d.getMinutes())};
+function nGroupRow(g){
+ const n=g.items.length,one=g.items[0],tm=n>1&&hhm(g.from)!==hhm(g.to)?hhm(g.from)+'–'+hhm(g.to):hhm(g.to);
+ let t,sub='',lines=[];
+ const strip=(s,p)=>String(s||'').replace(p,'').trim();
+ if(n===1){t=(one.name?one.name+' ':'')+strip(one.detail,/^\s+/);const tg=one.tg||LOG_TAG[one.action];if(tg&&!g.alert)sub=tg[0]}
+ else if(g.sys==='備料'){const ns=g.items.map(x=>strip(x.detail,/^做完\s*/)).reverse();t=`完成 ${n} 項`;sub=ns.slice(0,5).join('、')+(ns.length>5?`…＋${ns.length-5}`:'')}
+ else if(g.sys==='點貨'){const sub1=g.items.filter(x=>/^點好/.test(x.detail||'')),ord=g.items.filter(x=>/已叫貨/.test(x.detail||''));
+  const vs=[...new Set(g.items.map(x=>strip(x.detail,/^點好\s*|\s*已叫貨$/g)).reverse())];
+  t=[sub1.length?`點了 ${sub1.length} 家`:'',ord.length?`叫了 ${ord.length} 家`:''].filter(Boolean).join('・')||`${n} 筆`;sub=vs.slice(0,5).join('、')+(vs.length>5?'…':'')}
+ else if(g.sys==='打卡'){t=`打卡 ${n} 筆`;lines=g.items.map(x=>x.detail).reverse()}
+ else if(g.sys==='煮茶'){t=`盤點 ${n} 次`;sub=g.items.map(x=>x.detail).reverse().join('、')}
+ else{t=`${n} 筆`;lines=g.items.map(x=>(x.name?x.name+' ':'')+(x.detail||'')).reverse()}
+ return`<div class="nrow${g.alert?' al':''}"><time>${tm}</time><span class="nsys" style="background:${NSC[g.sys]||'#EFEAE3'}">${esc(g.sys)}</span><div class="nbody"><b>${esc(t)}</b>${sub?`<span>${esc(sub)}</span>`:''}${lines.length?`<div class="nlines">${lines.slice(0,8).map(l=>`<div>${esc(l)}</div>`).join('')}${lines.length>8?`<div>…還有 ${lines.length-8} 筆</div>`:''}</div>`:''}</div></div>`;
+}
+function nSumCards(now){
+ const one=(id,sys,upd,bad)=>{const s=sysById(id);if(!s)return'';const f=sysInfo(s,now),ok=usable(s)&&!(s.where==='電腦'&&isWeb);
+  const st=bad?'抓不到':f.st,sub=bad?'不是大家沒做，等一下會再試':(f.items||[])[0]||'';
+  return`<${ok?`a href="${esc(s.url)}" target="_blank" rel="noopener"`:'div'} class="nsum${f.a||bad?' al':''}"><div class="nsh"><i style="background:${NSC[sys]}"></i><b>${sys}</b><span>${esc(upd)}</span></div><div class="nst">${esc(st)}</div><div class="nsb">${esc(sub)}</div></${ok?'a':'div'}>`};
+ const at=t=>t?(ymd(new Date(t))===ymd(now)?hhmmOf(t):md(ymd(new Date(t)))+' '+hhmmOf(t)):'';
+ return[one('leave','排休',FEED.err?'':at(FEED.at),!!FEED.err),
+  one('stock','點貨',at(OPS.at),OPS.src&&OPS.src.stock===false&&!(OPS.stale&&OPS.stale.stock)),
+  one('prep','備料',at(OPS.at),OPS.src&&OPS.src.prep===false&&!(OPS.stale&&OPS.stale.prep)),
+  one('tea','煮茶',at(OPS.at),OPS.src&&OPS.src.tea===false&&!(OPS.stale&&OPS.stale.tea)),
+  one('clock','打卡',CLK.state==='ok'?at(CLK.at):'',CLK.state==='err'),
+  one('acct','記帳',FST.at?at(FST.at):'',FST.status==='err')].join('');
+}
+function newsBody(now){
+ const all=allLogs();
+ const d0=NRANGE.startsWith('d:')?NRANGE.slice(2):null,days=+NRANGE||0,cut=d0?null:ymd(addD(now,-(days-1)));
+ const inR=x=>{const k=ymd(new Date(x.ts||0));return d0?k===d0:k>=cut};
+ const ranged=all.filter(inR),logs=NFIL?ranged.filter(x=>(x.sys||'排休')===NFIL):ranged,cnt=n=>ranged.filter(x=>(x.sys||'排休')===n).length;
+ const dates=[...new Set(all.map(x=>ymd(new Date(x.ts||0))))].sort().reverse();
+ const rng=[['2','近兩天'],['7','近一週'],['14','近兩週']].map(([k,n])=>`<button data-nrange="${k}" class="${NRANGE===k?'on':''}" aria-pressed="${NRANGE===k}">${n}</button>`).join('')+
+  `<select class="nday" id="nDay" aria-label="選一天"><option value="">選日期</option>${dates.map(k=>`<option value="${k}"${d0===k?' selected':''}>${md(k)}（${WK[parseYmd(k).getDay()]}）</option>`).join('')}</select>`;
+ const fil=[['','全部',ranged.length],['排休','排休',cnt('排休')],['點貨','點貨',cnt('點貨')],['備料','備料',cnt('備料')],['煮茶','煮茶',cnt('煮茶')],['打卡','打卡',cnt('打卡')]].map(([k,n,c])=>`<button data-nfil="${k}" class="${NFIL===k?'on':''}" aria-pressed="${NFIL===k}">${n}<small>${c}</small></button>`).join('');
+ let tl='';
+ if(!FEED.ok&&!EVS.at)tl=`<p class="tip">正在讀取各系統動態…</p>`;
+ else if(!logs.length)tl=`<p class="tip">${d0?md(d0)+' 沒有紀錄。':days===2?'這兩天還沒有新動態。':'這段時間沒有紀錄。'}</p>`;
+ else{let last='';nGroups(logs).forEach(g=>{if(g.day!==last){last=g.day;const d=parseYmd(g.day);tl+=`<div class="nday-h">${g.day===ymd(now)?'今天':g.day===ymd(addD(now,-1))?'昨天':`${d.getMonth()+1}/${d.getDate()}（${WK[d.getDay()]}）`}<span></span></div>`}tl+=nGroupRow(g)})}
+ return`<div class="bgrid fx"><div class="nsums" data-blk="sum" data-bname="各系統今天" data-pc="12">${nSumCards(now)}</div>
+ <div class="panel" data-rv data-blk="tl" data-bname="動態" data-pc="12"><div class="nhead"><b>${d0?md(d0)+' 的動態':days===2?'最近兩天':days===7?'最近一週':'最近兩週'}</b><div class="nrng">${rng}</div></div>
+ <div class="nfil" role="group" aria-label="只看某個系統">${fil}</div>${tl}</div></div>`;
+}
+function pageNews(){
+ const now=new Date();
+ return`<div class="phead" style="view-transition-name:card-news"><span class="eb">Updates</span><h1>動態</h1></div><div id="newsBody">${newsBody(now)}</div>`;
 }
 
 /* =========================================================
