@@ -1390,6 +1390,12 @@ a.nsum:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(34,24,21,.08
 @media (max-width:899px){.nsums{grid-template-columns:1fr 1fr;gap:10px}.nsum{padding:12px 13px}.nst{font-size:15px}
  .nrow{grid-template-columns:46px 42px 1fr;gap:8px}.nrow time{font-size:12px;line-height:1.4}.nrow .nsys{font-size:11px}
  .nbody>span{display:block;margin:3px 0 0}.nrng{margin-left:0;width:100%}}
+
+/* 首頁店內場景 */
+.kshop{position:relative;height:min(660px,calc(100svh - 150px));min-height:460px;border-radius:56px 28px 28px 28px;overflow:hidden;background:#B7D78F;margin:0 0 8px}
+.kshop .kshopin{position:absolute;inset:0;border-radius:inherit}
+.kshop .kload{position:absolute;inset:0;display:grid;place-items:center;color:#5E7A4F;font-size:13px;font-weight:700;letter-spacing:.1em}
+@media (max-width:899px){.kshop{margin:0 12px 6px;border-radius:36px 20px 20px 20px;height:calc(100svh - 170px)}}
 </style>
 </head>
 <body>
@@ -1400,6 +1406,7 @@ a.nsum:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(34,24,21,.08
 <div class="modal" id="modal" role="dialog"></div>
 <div class="toastm" id="toastm" role="status"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="shop3d.js" defer onerror="window.SHOPFAIL=1"></script>
 <script>
 
 /* KaKa. ── 庄腳 JenKa 老闆娘的入口 */
@@ -2481,9 +2488,62 @@ function pageHome(){
   h+=`<div class="tray"><span class="eb">已隱藏</span><div>${hid.length?hid.map(t=>`<button data-add data-tid="${t.id}">＋ ${t.head?`分段「${esc(t.name||'')}」`:TILE_NAME[t.id]}</button>${t.head&&/^hc-/.test(t.id)?`<button class="del" data-delsec data-tid="${t.id}">刪除「${esc(t.name||'')}」</button>`:''}`).join(''):'<span class="tip" style="margin:0">沒有隱藏的卡片</span>'}</div></div>`;
   return h;
  }
- let h=heroHTML(now)+wall;
+ let h=(window.SHOPFAIL?heroHTML(now):`<section class="kshop" id="kshopSlot" aria-label="店內場景，點東西看資料">${window.Shop3D?'':'<div class="kload">店門打開中⋯</div>'}</section>`)+wall;
  h+=`<div style="text-align:center;margin:26px 0 0"><button class="editbtn" data-edit><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12 L2 9.5 L9.5 2 L12 4.5 L4.5 12 Z"/></svg>編輯首頁</button></div>`;
  return h;
+}
+
+/* ---------- 首頁店內場景：把入口的資料交給 shop3d.js ---------- */
+let SHOPHOST=null,SHOPWAIT=null;
+function shopAttach(){
+ const slot=$('kshopSlot');if(!slot)return;
+ if(!window.Shop3D){if(!SHOPWAIT)SHOPWAIT=setTimeout(()=>{if(!window.Shop3D){window.SHOPFAIL=1;if(PAGE==='today'&&!EDIT)renderPage({calm:true})}},15000);return}
+ if(!SHOPHOST){SHOPHOST=document.createElement('div');SHOPHOST.className='kshopin'}
+ slot.innerHTML='';slot.appendChild(SHOPHOST);
+ if(!Shop3D.mount(SHOPHOST)){window.SHOPFAIL=1;renderPage({calm:true});return}
+ shopPush();
+}
+addEventListener('shop3d',()=>{if(PAGE==='today'&&!EDIT)shopAttach()});
+setInterval(()=>{if(PAGE==='today'&&!document.hidden)shopPush()},20000);
+function shopPush(){if(window.Shop3D&&SHOPHOST&&SHOPHOST.isConnected)try{Shop3D.update(shopData())}catch(e){console.error(e)}}
+function shopData(){
+ const now=new Date(),t=nowMin(),closed=isClosed(now),today=ymd(now),P=OPS.ok?OPS.prep:null;
+ const al=Object.assign({},ALIAS_DEF,S.alias||{});
+ const same=(a,b)=>!!a&&!!b&&(a===b||al[a]===b||al[b]===a||(a.length>1&&b.length>1&&(a.includes(b)||b.includes(a))));
+ const st=closed?null:staffing(now),rowOf=n=>st&&st.rows.find(x=>same(x.name,n));
+ const prepOf=n=>P&&P.people?P.people.find(x=>same(x.n,n)):null;
+ const slotOf=r=>{const ro=r&&r.c&&r.c.role||'';return/煎/.test(ro)?'grill':/櫃|收銀|吧/.test(ro)?'cash':/備料|內場/.test(ro)?'prep':/飲料|茶/.test(ro)?'drink':''};
+ const isMe=n=>/^kaka$/i.test(n)||n===ME||al[n]===ME;
+ const mk=CLK.state==='ok';
+ let floor=[];
+ if(mk)clkPeople().forEach(p=>{const s=p.st;if(!s||!s.in||s.k==='done')return;floor.push({name:p.name,st:s.k==='rest'?'rest':'in',clockText:s.t})});
+ else if(st)st.rows.forEach(x=>{if(x.segs.some(p=>p[0]<=t&&t<p[1]))floor.push({name:x.name,st:'in',clockText:shortOf(x.c)})});
+ const myC=meOn(now)||{kind:'none'},support=!closed&&(myC.kind==='support'||myC.kind==='support10')&&t>=T0&&t<T1;
+ if(support)floor=floor.filter(x=>!isMe(x.name));
+ const staff=floor.map(x=>{const r=rowOf(x.name),pp=prepOf(x.name),sl=slotOf(r);
+  return{name:x.name,animal:isMe(x.name)?(animalKeyOf(ME)||'sheep'):animalKeyOf(x.name),slot:sl,apron:sl==='grill',st:x.st,clockText:x.clockText,shift:r?shortOf(r.c):'',
+   left:pp?pp.left.length:null,total:pp?pp.total:0,next:pp&&pp.left[0]?pp.left[0].split('・')[0]:'',leftList:pp?pp.left:[],quip:quipOf(x.name)}});
+ // 營運
+ let fin=null;
+ if(!FIN.key||FST.status==='locked')fin={locked:true};
+ else{const f=finStats(now);if(f){const td=now.getDate(),x=f.byDay[td]&&f.byDay[td].total>0?f.byDay[td]:(f.lastD?f.byDay[f.lastD]:null);
+  const typ=x?f.tgt.types[x.d-1]:'w',avg=typ==='h'?f.fcBasis.weF:f.fcBasis.wdF,day=x?dayRev(x):null,isToday=x&&x.d===td,isYest=x&&x.d===td-1;
+  const fresh=isToday||(isYest&&t<OPEN);
+  fin={locked:false,day,dayName:!x?'':isToday?'今天':isYest?'昨天':`${now.getMonth()+1}/${x.d} `,dayText:day!=null?money(day):'',avgText:avg?money(avg):'',typeName:typ==='h'?'假日':'平日',
+   over:!!(fresh&&day!=null&&avg&&day>avg),monthText:money(f.rev),pct:f.target?f.rev/f.target:null,pctText:f.target?Math.round(f.rev/f.target*100)+'%':'',
+   cash:f.lastCash?cashLabel(f.lastCash.cashDiff):null,dayLabel:x?`${now.getMonth()+1} 月 ${x.d} 日`:''};
+  fin.partyKey=x?ym(now)+'-'+x.d:''}}
+ const at=x=>x?pad(new Date(x).getHours())+':'+pad(new Date(x).getMinutes()):'';
+ const tz=OPS.tea||{},teaDone=!!(tz.today&&ymd(new Date(tz.today))===today);
+ const clock=mk?{ok:true,miss:clkPeople().filter(p=>p.st&&p.st.k==='late'&&!(p.st.late!=null&&p.st.late<15)&&!(p.st.over!=null&&p.st.over<5)).map(p=>p.name+' '+p.st.t).concat(clkPending().length?[`${clkPending().length} 件打卡申請`]:[]),
+  list:clkPeople().map(p=>({n:p.name,t:p.st?p.st.t:'',k:p.st&&p.st.k==='ok'?'ok':p.st&&p.st.k==='late'?'w':''})),req:clkPending().length}:{ok:false,miss:[],list:[]};
+ const lk={};['prep','tea','leave','stock'].forEach(k=>{const s=sysById(k);if(usable(s))lk[k]=s.url});lk.clock=CLK_URL+'#admin';
+ const alerts=FEED.pend.map(c=>({w:1,t:`${pendName(c)} 的排休申請`,s:`${md(c.start)}–${md(c.end)}`})).concat(portalAlerts(now));
+ return{now:Date.now(),open:!closed,staff,kaka:{seated:support},alerts,fin,partyKey:fin&&fin.partyKey,prep:P,
+  tea:{done:teaDone,todayText:teaDone?at(tz.today)+' 點好':'今天還沒點',nextText:tz.next?(ymd(new Date(tz.next))===today?'今天 ':md(ymd(new Date(tz.next)))+' ')+at(tz.next):''},
+  clock,leave:{n:FEED.pend.length,list:FEED.pend.map(c=>({name:pendName(c),range:`${md(c.start)}–${md(c.end)}`}))},
+  stock:OPS.ok&&OPS.src&&OPS.src.stock?Object.assign({},OPS.stock,{low:OPS.low||[]}):null,links:lk,
+  on:{pin:()=>openPin(),ops:()=>go('ops')}};
 }
 function editAct(fn){
  const run=()=>{fn();save();renderPage({calm:true})};
@@ -2786,7 +2846,7 @@ function heroWatch(){
  heroIO=new IntersectionObserver(es=>document.body.classList.toggle('herovis',es[0].isIntersecting),{rootMargin:'-80px 0px 0px 0px'});heroIO.observe(u);
 }
 function afterMount(anim){
- heroWatch();
+ heroWatch();shopAttach();
  document.querySelectorAll('#stage .kwall').forEach(g=>fillRows(g,isPhone()));
  const st=$('stage');
  if(anim)countUp(st);
