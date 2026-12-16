@@ -3633,7 +3633,7 @@ async function paperOpenDate(dt){
 function pagePaper(){
  if(!PV.dates){PV.dates=[];paperLoadDates().then(()=>{if(PAGE==='paper')renderPage({calm:true})})}
  const d=PV.d||PAPER.d;
- const head=`<div class="phead" style="view-transition-name:card-paper"><span class="eb">Morning paper</span><h1>早報</h1><p>每天早上 5:25 自動整理跟庄腳有關的消息。緊急的會放到右上角「要妳處理」，「店內注意」可以直接打勾。</p></div>`;
+ const head=`<div class="phead" style="view-transition-name:card-paper"><span class="eb">Morning paper</span><h1>早報</h1></div>`;
  if(!d)return head+`<div class="paperc pfull"><div class="pmast"><b>庄腳早報</b></div><div class="tip" style="text-align:center;padding:30px 0">${PAPER.err?'今天的早報還沒出刊，或暫時讀不到。':'讀取中…'}</div></div>`;
  const st=d.stories||[],U=st.filter(s=>s.level==='urgent'),I=st.filter(s=>s.level==='important'),R=st.filter(s=>s.level==='ref');
  const dt=new Date(d.date+'T00:00:00+08:00');
