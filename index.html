@@ -1017,6 +1017,8 @@ body.herovis #pinpill{opacity:0;transform:translateY(-6px) scale(.96);pointer-ev
 .tt-r small{display:block;font-size:11px;color:var(--sub);margin-top:3px}
 .dchip{border-color:transparent;background:none}
 .dchip:hover{background:var(--card)}
+.kwall{container-type:inline-size;--kg:12px}@media(min-width:900px){.kwall{--kg:16px}}.phv .kwall{--kg:12px}
+.kwall>.spread{translate:calc(var(--sh) * (100cqw + var(--kg)) / var(--kc,12)) 0}@media(max-width:899px){.kwall{--kc:2}}.phv .kwall{--kc:2}
 .kgap{border:1.5px dashed var(--hl);border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--mu);min-height:80px}
 .bgrid>.stats>div:not(.bctl){display:flex;flex-direction:column;justify-content:center}
 /* ===== 2026-12 改版 ===== */
@@ -2674,8 +2676,9 @@ function fillRows(g,ph){
  const items=[...g.children].filter(c=>!c.classList.contains('kguide')&&c.style.display!=='none'&&(kw?(c.classList.contains('tile')||c.classList.contains('khead')):!!c.dataset.blk));
  const base=c=>{if(kw){if(c.classList.contains('khead'))return cols;return Math.min(cols,parseInt(getComputedStyle(c).getPropertyValue(ph?'--ph':'--pc'))||cols)}return Math.min(cols,+(ph?c.dataset.ph:c.dataset.pc)||cols)};
  let row=[],sum=0;
- const close=()=>{if(!row.length)return;const last=row[row.length-1],gap=cols-sum;row.forEach(([c,n])=>{if(kw)c.style.gridColumn='';else c.style.gridColumn='span '+n;c.classList.remove('filled')});
+ const close=()=>{if(!row.length)return;const last=row[row.length-1],gap=cols-sum;row.forEach(([c,n])=>{c.classList.remove('spread');c.style.removeProperty('--sh');if(kw)c.style.gridColumn='';else c.style.gridColumn='span '+n;c.classList.remove('filled')});
   if(gap>0&&!(kw&&last[0].classList.contains('khead'))){
+   if(kw&&!g.classList.contains('editing')&&row.length>1){const k=row.length;row.forEach(([c],i)=>{c.style.setProperty('--sh',(i*gap/(k-1)).toFixed(4));c.classList.add('spread')})}
    if(kw){if(g.classList.contains('editing')){const h=document.createElement('div');h.className='kgap';h.style.gridColumn='span '+gap;h.textContent=ph?'這排還空半格':'這排還空 '+({3:'¼',4:'⅓',6:'½',8:'⅔',9:'¾'}[gap]||gap+'/12')+' 寬';last[0].after(h)}}
    else{last[0].style.gridColumn='span '+(last[1]+gap);last[0].classList.add('filled')}}row=[];sum=0};
  items.forEach(c=>{const n=base(c);if(kw&&c.classList.contains('khead')){close();c.style.gridColumn='';return}if(sum+n>cols)close();row.push([c,n]);sum+=n});close();
