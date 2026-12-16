@@ -1355,6 +1355,7 @@ body.herovis #pinpill{opacity:0;transform:translateY(-6px) scale(.96);pointer-ev
 .pbr{display:grid;grid-template-columns:56px 1fr auto;gap:10px;align-items:baseline;padding:9px 0;border-top:1px dotted #CFC3B6;font-size:13.5px}
 .pbr span{font-size:12px;color:#6F655F;font-weight:700}.pbr b{font-weight:500}.pbr a{font-size:12px;color:#6F655F;text-decoration:none;white-space:nowrap}
 @media (max-width:640px){.paperc.pfull{padding:16px 14px}.paperc.pfull .pmast>b{font-size:30px}.paperc.pfull .pst.plead h3{font-size:21px}.pbr{grid-template-columns:1fr;gap:2px}}
+.torow{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid #F3EEE6}.torow b{flex:1;font-size:14px}.tonum{width:20px;color:#9A8F88;font-size:12px}.tobtn{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;border:1px solid #EADFD2;background:#fff;font:inherit;font-size:15px;cursor:pointer;color:#221815}.tobtn:disabled{opacity:.3;cursor:default}
 </style>
 </head>
 <body>
@@ -1378,6 +1379,7 @@ const PAGES=[
  {id:'month',no:'04',name:'本月',en:'THIS MONTH'},
  {id:'ops',no:'05',name:'營運',en:'OPERATIONS'},
  {id:'systems',no:'06',name:'系統',en:'SYSTEMS'}];
+const PAGES_DEF=PAGES.map(p=>p.id);
 const TICK=(c='#fff',s=11)=>`<svg width="${s}" height="${s}" viewBox="0 0 12 12" aria-hidden="true"><polyline points="2,6.5 5,9.5 10,2.5" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="miter" stroke-linecap="square"/></svg>`;
 const ICON={paper:'<rect x="2" y="2.5" width="12" height="11" rx="1.3"/><path d="M4.7 5.3h6.6"/><rect x="4.7" y="7.4" width="2.6" height="3.4"/><path d="M9.3 7.4h2M9.3 9.1h2M9.3 10.8h2"/>',
  acct:'<rect x="2" y="2" width="12" height="12"/><line x1="5" y1="6" x2="11" y2="6"/><line x1="5" y1="9" x2="9" y2="9"/>',
@@ -1474,7 +1476,7 @@ async function sync(){
   S.updatedAt=Math.max(S.updatedAt||0,R.updatedAt||0,...Object.values(lkt));
   if(Object.keys(up).length){up.updatedAt=S.updatedAt;const w=await fetch(fbUrl(),{method:'PATCH',body:JSON.stringify(up)});if(!w.ok)throw 0}
   setBase();saveLocal();syncState='on';
-  if(took){applyLayoutA();finCfgLoad();finSig='';if(!document.querySelector('.modal.on input:focus,.mform input:focus,textarea:focus'))renderPage({calm:true})}
+  if(took){applyLayoutA();renderNav();finCfgLoad();finSig='';if(!document.querySelector('.modal.on input:focus,.mform input:focus,textarea:focus'))renderPage({calm:true})}
   autoBackup();
  }catch(e){syncState='err'}
  syncing=false;paintSync();
@@ -1981,7 +1983,9 @@ const TAB_IC={paper:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M
 const tabIcon=(id,z=22)=>`<svg width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="miter" aria-hidden="true">${TAB_IC[id]}</svg>`;
 const ARW=`<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><line x1="3" y1="9" x2="9" y2="3"/><polyline points="4,3 9,3 9,8"/></svg>`;
 
-function renderNav(){
+function applyTabOrder(){const o=S.tabOrder||[],ix=id=>{const i=o.indexOf(id);return id==='today'?-1:i<0?99+PAGES_DEF.indexOf(id):i};PAGES.sort((a,b)=>ix(a.id)-ix(b.id))}
+function tabOrderHTML(){return PAGES.filter(p=>p.id!=='today').map((p,i,a)=>`<div class="torow"><span class="tonum">${i+1}</span><b>${esc(p.name)}</b><button class="tobtn" data-tomv="${p.id}|-1" ${i?'':'disabled'} aria-label="${esc(p.name)}往前"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#221815" stroke-width="1.6" stroke-linejoin="miter"><polyline points="3,8.5 7,4.5 11,8.5"/></svg></button><button class="tobtn" data-tomv="${p.id}|1" ${i<a.length-1?'':'disabled'} aria-label="${esc(p.name)}往後"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#221815" stroke-width="1.6" stroke-linejoin="miter"><polyline points="3,5.5 7,9.5 11,5.5"/></svg></button></div>`).join('')}
+function renderNav(){applyTabOrder();
  const now=new Date(),pc=pinCount(now);
  const tabs=PAGES.map(p=>`<button class="${p.id===PAGE?'on':''}" data-tab="${p.id}">${p.name}</button>`).join('');
  $('top').innerHTML=`<div class="bar"><span class="brand" data-go="today">KaKa<i></i></span><span class="td">${now.getMonth()+1}/${now.getDate()}（${WK[now.getDay()]}）</span><nav class="ntabs" id="ntabs" aria-label="分頁"><span class="nind" id="nind"></span>${tabs}</nav><span class="sp"></span><span class="sync" id="sync"></span><button class="pinpill${pc?'':' calm'}" id="pinpill" aria-haspopup="dialog">要妳處理 <span class="n" id="pinN2">${pc}</span></button><button class="ib" data-open="set" aria-label="設定">${icon('gear','#221815',17)}</button></div>`;
@@ -2892,6 +2896,7 @@ function openModal(kind){
   <h4>班表</h4><div class="tip" style="margin-top:0">${months.length?'已匯入：'+months.map(x=>x.slice(0,4)+'/'+(+x.slice(5))+' 月').join('、'):'還沒匯入任何班表'}</div><label class="btn2 sg">匯入班表 Excel<input type="file" accept=".xlsx,.xls" hidden data-imp></label><div class="msg" id="impMsg"></div>
   <h4>我的系統</h4>${S.sys.map((s,i)=>`<div class="srow"><input data-s="${i}" data-k="name" value="${esc(s.name)}" placeholder="名稱"><select data-s="${i}" data-k="where"><option${s.where==='網路'?' selected':''}>網路</option><option${s.where==='電腦'?' selected':''}>電腦</option></select><button class="x" data-sdel="${i}" aria-label="刪除">×</button><input class="u" data-s="${i}" data-k="url" value="${esc(s.url)}" placeholder="網址 https://…"></div>`).join('')}<button class="btn2" id="sNew">＋ 新增系統</button>
   <h4>每月例行（名稱、幾號）</h4>${S.routines.map((r,i)=>`<div class="rrow"><input data-r="${i}" data-k="name" value="${esc(r.name)}"><input data-r="${i}" data-k="day" type="number" min="1" max="31" value="${r.day}"><button class="x" data-rdel="${i}" aria-label="刪除">×</button></div>`).join('')}<button class="btn2" id="rNew">＋ 新增例行</button>
+  <h4>上方分頁順序</h4><div class="tip" style="margin-top:0">首頁固定在最前面，其他的用箭頭調整，改了會同步到每台裝置。</div><div id="toBox">${tabOrderHTML()}</div><button class="btn2" id="toReset" type="button" style="margin-top:8px">恢復原本順序</button>
   <h4>手機、電腦同步</h4><input id="fbIn" value="${esc(S.fb)}" placeholder="Firebase 資料庫網址"><div class="tip">預設跟排休、點貨用同一個 Firebase。清空就只存在這台裝置。</div><button class="btn2 sg" id="fbSave">儲存同步設定</button><div class="msg" id="setMsg"></div>
   <h4>備份</h4><div class="tip" style="margin-top:0">每天第一次打開時，會自動在雲端存一份，留最近 30 天。資料不見或被改錯，可以選一天還原。</div><div class="cladd" id="bkCloud"><select id="bkSel" aria-label="選要還原的日子"><option value="">讀取中…</option></select><button class="btn2" id="bkGo" type="button">還原這一天</button></div><div class="msg" id="bkMsg"></div><div class="tip">也可以自己存一份檔案在電腦：</div><button class="btn2" id="exp">匯出備份</button><label class="btn2">匯入備份<input type="file" accept=".json" hidden id="impJ"></label>
   <div class="mbtn"><button class="pri" data-close>完成</button></div>`;
@@ -2933,6 +2938,8 @@ function openModal(kind){
    else listBackups().then(ks=>{sel.innerHTML=ks.length?ks.map(k=>`<option value="${k}">${md(k)}（${WK[parseYmd(k).getDay()]}）的資料</option>`).join(''):'<option value="">還沒有備份，明天就會有</option>';go.disabled=!ks.length}).catch(()=>{sel.innerHTML='<option value="">讀不到雲端備份</option>';go.disabled=true});
    go.onclick=async()=>{const k=sel.value;if(!k)return;if(!confirm('要把備忘、清單、店休、設定都還原成 '+md(k)+' 的樣子嗎？之後改的會不見。'))return;
     msg.className='msg';msg.textContent='還原中…';try{await restoreBackup(k);msg.textContent='已還原成 '+md(k)+' 的資料';renderNav();renderPage({calm:true})}catch(e){msg.className='msg err';msg.textContent='還原失敗，請稍後再試'}}})();
+  const toBind=()=>{const box=m.querySelector('#toBox');if(!box)return;box.querySelectorAll('[data-tomv]').forEach(b=>b.onclick=()=>{const[id,d]=b.dataset.tomv.split('|');const ids=PAGES.filter(p=>p.id!=='today').map(p=>p.id),i=ids.indexOf(id),j=i+(+d);if(j<0||j>=ids.length)return;[ids[i],ids[j]]=[ids[j],ids[i]];S.tabOrder=ids;save();renderNav();box.innerHTML=tabOrderHTML();toBind()})};toBind();
+  if($('toReset'))$('toReset').onclick=()=>{delete S.tabOrder;save();renderNav();const box=m.querySelector('#toBox');if(box){box.innerHTML=tabOrderHTML();toBind()}};
   bindClockSet(m);
   $('impJ').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const v=JSON.parse(t),fb=S.fb;S=Object.assign(clone(DEF),v,{fb});S._kt={};save();closeModal();renderNav();renderPage({calm:true})}catch(err){const g=$('setMsg');g.className='msg err';g.textContent='這個檔案讀不出來，請用「匯出備份」存下的檔案。'}})};
   bindImport(m);
