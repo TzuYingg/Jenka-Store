@@ -1316,7 +1316,7 @@ body.herovis #pinpill{opacity:0;transform:translateY(-6px) scale(.96);pointer-ev
 .pmast{text-align:center;border-bottom:3px double #221815;padding-bottom:6px}
 .pmast>b{font-family:'Noto Serif TC',serif;font-size:32px;font-weight:900;letter-spacing:.12em;line-height:1.15}
 .pline{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:6px;padding-top:5px;border-top:1px solid #221815;font-size:12px;color:#6F655F}
-.pline a{color:#A65A12;font-weight:700;text-decoration:none}
+.pline a,.plink{color:#A65A12;font-weight:700;text-decoration:none;background:none;border:0;padding:0;font:inherit;font-size:12px;cursor:pointer}
 .psum{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 2px;font-size:13px;font-weight:700}
 .plv{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:4px;font-size:12px;font-weight:900;letter-spacing:.06em;white-space:nowrap}
 .plv i{width:7px;height:7px;border-radius:50%;background:currentColor}
@@ -1346,6 +1346,15 @@ body.herovis #pinpill{opacity:0;transform:translateY(-6px) scale(.96);pointer-ev
 .ppeer{display:grid;grid-template-columns:96px 1fr auto;gap:10px;padding:8px 0;border-top:1px dotted #CFC3B6;font-size:13.5px;line-height:1.55}
 .ppeer b{font-family:'Noto Serif TC',serif}.ppeer a{font-size:12px;color:#6F655F;text-decoration:none;white-space:nowrap}
 @media (max-width:640px){.paperc{padding:14px 14px 12px}.pmast>b{font-size:26px}.pcols{grid-template-columns:1fr;gap:12px}.pst.plead h3{font-size:20px}.ppeer{grid-template-columns:1fr;gap:2px}}
+.paperc.pfull{padding:26px 34px 24px;border-radius:24px}
+.paperc.pfull .pmast>b{font-size:46px}
+.paperc.pfull .pst.plead h3{font-size:30px}.paperc.pfull .pst h3{font-size:22px}
+.psel{font:inherit;font-size:12px;color:#6F655F;background:transparent;border:0;border-bottom:1px dotted #6F655F;cursor:pointer}
+.pbh{font-family:'Noto Serif TC',serif;font-size:17px;font-weight:900;border-bottom:1px solid #221815;padding-bottom:4px;margin-top:22px}
+.pbh small{font-family:'Noto Sans TC';font-size:12px;font-weight:400;color:#6F655F;margin-left:8px}
+.pbr{display:grid;grid-template-columns:56px 1fr auto;gap:10px;align-items:baseline;padding:9px 0;border-top:1px dotted #CFC3B6;font-size:13.5px}
+.pbr span{font-size:12px;color:#6F655F;font-weight:700}.pbr b{font-weight:500}.pbr a{font-size:12px;color:#6F655F;text-decoration:none;white-space:nowrap}
+@media (max-width:640px){.paperc.pfull{padding:16px 14px}.paperc.pfull .pmast>b{font-size:30px}.paperc.pfull .pst.plead h3{font-size:21px}.pbr{grid-template-columns:1fr;gap:2px}}
 </style>
 </head>
 <body>
@@ -1364,10 +1373,11 @@ const DB='https://jenka-inventory-default-rtdb.asia-southeast1.firebasedatabase.
 const PAGES=[
  {id:'today',no:'00',name:'首頁',en:'HOME'},
  {id:'news',no:'01',name:'動態',en:'UPDATES'},
- {id:'team',no:'02',name:'人力',en:'ON THE FLOOR'},
- {id:'month',no:'03',name:'本月',en:'THIS MONTH'},
- {id:'ops',no:'04',name:'營運',en:'OPERATIONS'},
- {id:'systems',no:'05',name:'系統',en:'SYSTEMS'}];
+ {id:'paper',no:'02',name:'早報',en:'MORNING PAPER'},
+ {id:'team',no:'03',name:'人力',en:'ON THE FLOOR'},
+ {id:'month',no:'04',name:'本月',en:'THIS MONTH'},
+ {id:'ops',no:'05',name:'營運',en:'OPERATIONS'},
+ {id:'systems',no:'06',name:'系統',en:'SYSTEMS'}];
 const TICK=(c='#fff',s=11)=>`<svg width="${s}" height="${s}" viewBox="0 0 12 12" aria-hidden="true"><polyline points="2,6.5 5,9.5 10,2.5" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="miter" stroke-linecap="square"/></svg>`;
 const ICON={paper:'<rect x="2" y="2.5" width="12" height="11" rx="1.3"/><path d="M4.7 5.3h6.6"/><rect x="4.7" y="7.4" width="2.6" height="3.4"/><path d="M9.3 7.4h2M9.3 9.1h2M9.3 10.8h2"/>',
  acct:'<rect x="2" y="2" width="12" height="12"/><line x1="5" y1="6" x2="11" y2="6"/><line x1="5" y1="9" x2="9" y2="9"/>',
@@ -1823,7 +1833,7 @@ function pinsHTML(now,limit){
  FEED.pend.forEach(c=>{if(n++>=limit)return;
   h+=`<div class="pin"><div class="ic">${WARN_IC}</div><div><div class="t">${esc(pendName(c))}申請 ${esc(md(c.start))}–${esc(md(c.end))} 連續休假</div><div class="s">排休・${c.ts?relTime(c.ts):''}${c.pool==='annual'?'・用特休':''}</div></div>${lurl?`<a class="pbtn" href="${esc(lurl)}" target="_blank" rel="noopener">去確認</a>`:''}</div>`});
  portalAlerts(now).forEach(a=>{if(n++>=limit)return;
-  const act=a.ltick?`<button class="pbtn g" data-ltick="${esc(a.ltick)}">完成了</button>`:a.mid?`<button class="pbtn g" data-mtick="${a.mid}">完成了</button>`:a.url!==undefined?(a.url?`<a class="pbtn g" href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.urlName||'打開備料')}</a>`:''):a.go?`<button class="pbtn${a.w?'':' g'}" data-go="${a.go}">看營運</button>`:a.rid?`<button class="pbtn g" data-rdone="${a.rid}">完成了</button>`:a.imp?`<label class="pbtn g">匯入<input type="file" accept=".xlsx,.xls" hidden data-imp></label>`:a.day?`<button class="pbtn g" data-goday="${a.day}">看人力</button>`:'';
+  const act=a.ltick?`<button class="pbtn g" data-ltick="${esc(a.ltick)}">完成了</button>`:a.mid?`<button class="pbtn g" data-mtick="${a.mid}">完成了</button>`:a.url!==undefined?(a.url?`<a class="pbtn g" href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.urlName||'打開備料')}</a>`:''):a.go?`<button class="pbtn${a.w?'':' g'}" data-go="${a.go}">${a.goName||'看營運'}</button>`:a.rid?`<button class="pbtn g" data-rdone="${a.rid}">完成了</button>`:a.imp?`<label class="pbtn g">匯入<input type="file" accept=".xlsx,.xls" hidden data-imp></label>`:a.day?`<button class="pbtn g" data-goday="${a.day}">看人力</button>`:'';
   h+=`<div class="pin${a.w?'':' soft'}"><div class="ic">${a.w?WARN_IC:icon('clock','#C9711C')}</div><div><div class="t">${esc(a.t)}</div><div class="s">${esc(a.s)}</div></div>${act}</div>`});
  if(!h)h=`<div class="calmmsg"><span class="ic">${TICK('#C9711C',13)}</span>今天沒有需要擔心的事。</div>`;
  return h;
@@ -1961,7 +1971,7 @@ function cardDesc(s){if(s.id==='leave'&&FEED.ok&&FEED.fill&&FEED.fill.total)retu
    版面：上方列、分頁列（手機在下、電腦在左）
    ========================================================= */
 let PAGE='today',SELDAY=null;
-const TAB_IC={
+const TAB_IC={paper:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10"/><rect x="7" y="11" width="4" height="5"/><path d="M14 11h3M14 13.5h3M14 16h3"/>',
  ops:'<polyline points="4,17 9,11 13,14 20,6"/><polyline points="15,6 20,6 20,11"/><line x1="4" y1="20" x2="20" y2="20"/>',
  today:'<path d="M4 11 L12 4 L20 11"/><path d="M6 10 V20 H18 V10"/><line x1="10" y1="20" x2="10" y2="14"/><line x1="14" y1="20" x2="14" y2="14"/><line x1="10" y1="14" x2="14" y2="14"/>',
  news:'<line x1="5" y1="6" x2="19" y2="6"/><line x1="5" y1="12" x2="19" y2="12"/><line x1="5" y1="18" x2="13" y2="18"/><circle cx="18" cy="18" r="1.6"/>',
@@ -2606,7 +2616,7 @@ function refreshFin(){
    每一頁都能自己決定要顯示哪些區塊、排什麼順序
    ========================================================= */
 let BEDIT=false;
-const FIXED_PG=['news','team','month','ops'];
+const FIXED_PG=['news','paper','team','month','ops'];
 const PAGE_NAME_EDIT={news:'動態',team:'人力',month:'本月',ops:'營運',systems:'系統'};
 const KGUIDE='<div class="kguide" aria-hidden="true"><i></i><i></i><i></i><i></i></div>';
 function blkCfg(){S.pageBlocks=S.pageBlocks||{};const c=S.pageBlocks[PAGE]=S.pageBlocks[PAGE]||{hidden:[],order:[]};c.hidden=c.hidden||[];c.order=c.order||[];c.w=c.w||{};if(!c.v2){c.v2=1;c.order=[]}return c}
@@ -2695,7 +2705,7 @@ function bindBlocks(st){
 matchMedia('(max-width:899px)').addEventListener('change',()=>{if(typeof PAGE!=='undefined'&&$('stage'))renderPage({calm:true})});
 
 applyAnim();
-const PAGE_FN={today:pageHome,news:pageNews,team:pageTeam,month:pageMonth,ops:pageOps,systems:pageSystems};
+const PAGE_FN={today:pageHome,news:pageNews,paper:pagePaper,team:pageTeam,month:pageMonth,ops:pageOps,systems:pageSystems};
 function renderPage(opt={}){
  const st=$('stage');st.classList.toggle('calm',!!opt.calm);
  if(!(EDIT&&PAGE==='today')&&!(BEDIT&&PAGE!=='today'))EPH=false;
@@ -3568,7 +3578,7 @@ const PLV={urgent:'緊急',important:'重要',ref:'參考'};
 async function loadPaper(){
  try{const r=await fetch(paperBase()+'paper.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();
   const ch=JSON.stringify(d)!==JSON.stringify(PAPER.d);PAPER.d=d;PAPER.ok=true;PAPER.err=false;PAPER.at=Date.now();
-  if(ch&&['news','today'].includes(PAGE)&&!EDIT&&!document.querySelector('.modal.on input:focus,textarea:focus'))renderPage({calm:true});
+  if(ch&&['news','today','paper'].includes(PAGE)&&!EDIT&&!document.querySelector('.modal.on input:focus,textarea:focus'))renderPage({calm:true});
  }catch(e){PAPER.err=true}
 }
 setInterval(()=>{if(!document.hidden)loadPaper()},30*60000);
@@ -3576,7 +3586,7 @@ const pTick=(sid,i)=>!!((S.paperTick||{})[sid]||[])[i];
 function paperAlerts(now){
  const d=PAPER.d;if(!d||!d.stories)return[];const age=(now-new Date(d.date+'T00:00:00+08:00'))/864e5;if(age>3)return[];
  return d.stories.filter(s=>s.level==='urgent').filter(s=>!(s.actions||[]).length||!(s.actions||[]).every((a,i)=>pTick(s.id,i))).filter(s=>!(S.paperSeen||{})[s.id]||(s.actions||[]).length)
-  .map(s=>({w:1,t:s.title,s:'早報・'+(s.due?md(s.due)+' 前':'緊急'),url:paperBase(),urlName:'看早報'}));
+  .map(s=>({w:1,t:s.title,s:'早報・'+(s.due?md(s.due)+' 前':'緊急'),go:'paper',goName:'看早報'}));
 }
 function paperCardHTML(){
  if(!PAPER.d)return`<div class="paperc"><div class="pmast"><b>庄腳早報</b></div><div class="tip" style="text-align:center;padding:14px 0">${PAPER.err?'今天的早報還沒出刊，或暫時讀不到。':'讀取中…'}</div></div>`;
@@ -3591,7 +3601,7 @@ function paperCardHTML(){
  const fold=s=>`<details class="pst pfold"><summary><div class="pkk">${lv(s.level,s.due?'・'+md(s.due)+' 前':'')}<span>${esc(s.kicker)}</span></div><h3>${esc(s.title)}</h3><div class="ppt1">${esc((s.key||[])[0]||s.deck||'')}</div><span class="pmore">看店內注意與來源</span></summary>
   <div class="pcols">${(s.key||[]).length>1?`<div><h4>重點說明</h4>${pts(s)}</div>`:''}${(s.actions||[]).length?`<div class="pact"><h4>店內注意</h4>${acts(s)}</div>`:''}<div class="psrc"><h4>來源參考</h4>${srcs(s)}</div></div></details>`;
  const lead=U[0];
- return`<div class="paperc"><div class="pmast"><b>庄腳早報</b><div class="pline"><span>${dt.getMonth()+1} 月 ${dt.getDate()} 日 星期${WK[dt.getDay()]}${old?'・不是今天的':''}</span><a href="${esc(paperBase())}" target="_blank" rel="noopener">看整份早報 ↗</a></div></div>
+ return`<div class="paperc"><div class="pmast"><b>庄腳早報</b><div class="pline"><span>${dt.getMonth()+1} 月 ${dt.getDate()} 日 星期${WK[dt.getDay()]}${old?'・不是今天的':''}</span><button class="plink" data-go="paper" type="button">看整份早報 →</button></div></div>
  <div class="psum">今天 ${st.length} 則：${U.length?lv('urgent',' '+U.length):''}${I.length?lv('important',' '+I.length):''}${R.length?lv('ref',' '+R.length):''}${U.length?'':'<span class="tip" style="margin:0">今天沒有緊急的事</span>'}</div>
  ${lead?full(lead,'plead'):''}${U.slice(1).concat(I).map(fold).join('')}
  ${R.length?`<div class="pbrief"><b>簡訊</b>${R.map(s=>`<a href="${esc((s.sources||[{}])[0].url||paperBase())}" target="_blank" rel="noopener">${esc(s.title)}</a>`).join('')}</div>`:''}
@@ -3599,8 +3609,42 @@ function paperCardHTML(){
  </div>`;
 }
 function bindPaper(root){
+ const sel=(root||document).querySelector('#pDate');if(sel)sel.onchange=()=>paperOpenDate(sel.value);
  (root||document).querySelectorAll('[data-ptick]').forEach(b=>b.onclick=e=>{e.preventDefault();const[sid,i]=b.dataset.ptick.split('|');S.paperTick=S.paperTick||{};const a=(S.paperTick[sid]||[]).slice();a[+i]=!a[+i];S.paperTick[sid]=a;
   const keep=ymd(addD(new Date(),-45));Object.keys(S.paperTick).forEach(k=>{if(k.slice(0,10)<keep)delete S.paperTick[k]});save();renderPage({calm:true})});
+}
+
+/* ---------- 早報分頁（整份報紙放進舖覽） ---------- */
+const PV={date:null,d:null,dates:null,err:false,loading:false};
+async function paperLoadDates(){try{const r=await fetch(paperBase()+'archive/index.json?t='+Date.now(),{cache:'no-store'});if(r.ok)PV.dates=(await r.json()).dates||[]}catch(e){}}
+async function paperOpenDate(dt){
+ PV.date=dt;PV.loading=true;PV.err=false;
+ if(!dt||(PAPER.d&&PAPER.d.date===dt)){PV.d=null;PV.loading=false;if(PAGE==='paper')renderPage({calm:true});return}
+ try{const r=await fetch(paperBase()+'archive/'+dt+'.json?t='+Date.now());if(!r.ok)throw 0;PV.d=await r.json()}catch(e){PV.err=true;PV.d=null}
+ PV.loading=false;if(PAGE==='paper')renderPage({calm:true});
+}
+function pagePaper(){
+ if(!PV.dates){PV.dates=[];paperLoadDates().then(()=>{if(PAGE==='paper')renderPage({calm:true})})}
+ const d=PV.d||PAPER.d;
+ const head=`<div class="phead" style="view-transition-name:card-paper"><span class="eb">Morning paper</span><h1>早報</h1><p>每天早上 5:25 自動整理跟庄腳有關的消息。緊急的會放到右上角「要妳處理」，「店內注意」可以直接打勾。</p></div>`;
+ if(!d)return head+`<div class="paperc pfull"><div class="pmast"><b>庄腳早報</b></div><div class="tip" style="text-align:center;padding:30px 0">${PAPER.err?'今天的早報還沒出刊，或暫時讀不到。':'讀取中…'}</div></div>`;
+ const st=d.stories||[],U=st.filter(s=>s.level==='urgent'),I=st.filter(s=>s.level==='important'),R=st.filter(s=>s.level==='ref');
+ const dt=new Date(d.date+'T00:00:00+08:00');
+ const lv=(l,x='')=>`<span class="plv ${{urgent:'lu',important:'li',ref:'lr'}[l]}"><i></i>${PLV[l]}${x}</span>`;
+ const acts=s=>(s.actions||[]).map((a,i)=>`<button class="ptodo${pTick(s.id,i)?' on':''}" data-ptick="${esc(s.id)}|${i}" type="button"><span class="pbx">${pTick(s.id,i)?TICK('#fff',10):''}</span><span>${esc(a.text)}${a.due?`<small>${md(a.due)} 前</small>`:''}</span></button>`).join('');
+ const pts=s=>(s.key||[]).map(t=>`<div class="ppt">${esc(t)}</div>`).join('');
+ const srcs=s=>(s.sources||[]).map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)}・${md(x.date)} ↗</a>`).join('');
+ const full=(s,cls)=>`<div class="pst ${cls}"><div class="pkk">${lv(s.level,s.due?'・'+md(s.due)+' 前':'')}<span>${esc(s.kicker)}</span></div><h3>${esc(s.title)}</h3>${s.deck?`<p class="pdeck">${esc(s.deck)}</p>`:''}
+  <div class="pcols"><div><h4>重點說明</h4>${pts(s)}</div>${(s.actions||[]).length?`<div class="pact"><h4>店內注意</h4>${acts(s)}</div>`:''}<div class="psrc"><h4>來源參考</h4>${srcs(s)}</div></div></div>`;
+ const all=U.concat(I);
+ const sel=(PV.dates||[]).length>1?`<select class="psel" id="pDate" aria-label="看以前的早報">${PV.dates.map(x=>`<option value="${x}"${x===d.date?' selected':''}>${md(x)}（${WK[new Date(x+'T00:00:00+08:00').getDay()]}）</option>`).join('')}</select>`:`第 ${d.issue||1} 期`;
+ return head+`<div class="paperc pfull"><div class="pmast"><b>庄腳早報</b><div class="pline"><span>${dt.getFullYear()} 年 ${dt.getMonth()+1} 月 ${dt.getDate()} 日 星期${WK[dt.getDay()]}</span><span>${sel}</span><span>只挑跟庄腳有關的事</span></div></div>
+ ${PV.err?'<div class="tip">那一天的早報讀不到，先顯示最新一期。</div>':''}
+ <div class="psum">今天 ${st.length} 則：${U.length?lv('urgent',' '+U.length):''}${I.length?lv('important',' '+I.length):''}${R.length?lv('ref',' '+R.length):''}${U.length?'':'<span class="tip" style="margin:0">今天沒有緊急的事</span>'}</div>
+ ${all.map((s,i)=>full(s,i===0&&s.level==='urgent'?'plead':'')).join('')}
+ ${R.length?`<div class="pbh">簡訊<small>知道就好，不用處理</small></div>${R.map(s=>`<div class="pbr"><span>${esc(s.kicker)}</span><b>${esc(s.title)}</b>${(s.sources||[])[0]?`<a href="${esc(s.sources[0].url)}" target="_blank" rel="noopener">${esc(s.sources[0].name)}・${md(s.sources[0].date)} ↗</a>`:''}</div>`).join('')}`:''}
+ ${d.peers&&(d.peers.items||[]).length?`<div class="pbh">同業動態<small>${md(d.peers.week)} 那週整理・每週一更新</small></div>${d.peers.items.map(p=>`<div class="ppeer"><b>${esc(p.brand)}</b><span>${esc(p.text)}</span><a href="${esc(p.url)}" target="_blank" rel="noopener">${md(p.date)} ↗</a></div>`).join('')}`:''}
+ <div class="tip" style="margin-top:16px">內容由 Claude 搜尋公開新聞整理，數字與日期以原文為準。</div></div>`;
 }
 
 /* =========================================================
