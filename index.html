@@ -2536,6 +2536,24 @@ addEventListener('scroll',()=>{if(document.body.classList.contains('shopnav')&&s
 addEventListener('shop3d',()=>{if(PAGE==='today'&&!EDIT)shopAttach()});
 setInterval(()=>{if(PAGE==='today'&&!document.hidden)shopPush()},20000);
 function shopPush(){if(window.Shop3D&&SHOPHOST&&SHOPHOST.isConnected)try{Shop3D.update(shopData())}catch(e){console.error(e)}}
+
+/* 誰是第一天上班（看匯入過的班表裡最早出現的那天） */
+let SHOPFD=null,SHOPFDK='';
+function shopFirstDay(n){
+ const ks=Object.keys(S.schedules||{}).sort(),sig=ks.map(k=>k+(S.schedules[k].importedAt||0)).join();
+ if(sig!==SHOPFDK){SHOPFDK=sig;SHOPFD={};const first=ks[0];
+  ks.forEach(k=>{const m=S.schedules[k];Object.keys(m.days||{}).sort().forEach(dk=>{const rec=m.days[dk]||{};Object.keys(rec).forEach(p=>{const c=parseCell(rec[p]);if(!c||c.kind==='off'||c.kind==='none')return;if(!SHOPFD[p])SHOPFD[p]=dk})})});
+  /* 最早那個月一開始就有班的人，不算新人 */
+  Object.keys(SHOPFD).forEach(p=>{if(first&&SHOPFD[p]<=first+'-07')SHOPFD[p]='old'})}
+ const al=Object.assign({},ALIAS_DEF,S.alias||{});return SHOPFD[n]||SHOPFD[al[n]]||'';
+}
+/* 週一的上週回顧 */
+function shopReview(now){
+ const f=finStats(now);if(!FIN.key||!f)return null;
+ const sum=(a,b)=>{let rev=0,days=0,over=0;for(let i=a;i<=b;i++){const d=addD(now,-i),c=FINC[ym(d)];if(!c)continue;const x=c.days.find(y=>y.d===d.getDate()&&y.total>0);if(!x)continue;const v=dayRev(x),av=dayTypes(d.getFullYear(),d.getMonth())[d.getDate()-1]==='h'?f.fcBasis.weF:f.fcBasis.wdF;rev+=v;days++;if(av&&v>av)over++}return{rev,days,over}};
+ const w=sum(1,7),p=sum(8,14);if(!w.days)return null;const vs=p.rev?w.rev/p.rev-1:null;
+ return{range:`${md(ymd(addD(now,-7)))}–${md(ymd(addD(now,-1)))}`,revText:money(w.rev),days:w.days,over:w.over,vs,vsText:vs==null?'':(vs>=0?'多 ':'少 ')+Math.abs(Math.round(vs*100))+'%'};
+}
 function shopData(){
  const now=new Date(),t=nowMin(),closed=isClosed(now),today=ymd(now),P=OPS.ok?OPS.prep:null;
  const al=Object.assign({},ALIAS_DEF,S.alias||{});
@@ -2552,7 +2570,7 @@ function shopData(){
  if(support)floor=floor.filter(x=>!isMe(x.name));
  const staff=floor.map(x=>{const r=rowOf(x.name),pp=prepOf(x.name),sl=slotOf(r);
   return{name:x.name,animal:isMe(x.name)?(animalKeyOf(ME)||'sheep'):animalKeyOf(x.name),slot:sl,apron:sl==='grill',st:x.st,clockText:x.clockText,shift:r?shortOf(r.c):'',
-   left:pp?pp.left.length:null,total:pp?pp.total:0,next:pp&&pp.left[0]?pp.left[0].split('・')[0]:'',leftList:pp?pp.left:[],quip:quipOf(x.name)}});
+   isNew:shopFirstDay(x.name)===today,left:pp?pp.left.length:null,total:pp?pp.total:0,next:pp&&pp.left[0]?pp.left[0].split('・')[0]:'',leftList:pp?pp.left:[],quip:quipOf(x.name)}});
  // 營運
  let fin=null;
  if(!FIN.key||FST.status==='locked')fin={locked:true};
@@ -2562,7 +2580,7 @@ function shopData(){
   fin={locked:false,day,dayName:!x?'':isToday?'今天':isYest?'昨天':`${now.getMonth()+1}/${x.d} `,dayText:day!=null?money(day):'',avgText:avg?money(avg):'',typeName:typ==='h'?'假日':'平日',
    over:!!(fresh&&day!=null&&avg&&day>avg),monthText:money(f.rev),pct:f.target?f.rev/f.target:null,pctText:f.target?Math.round(f.rev/f.target*100)+'%':'',
    cash:f.lastCash?cashLabel(f.lastCash.cashDiff):null,dayLabel:x?`${now.getMonth()+1} 月 ${x.d} 日`:''};
-  fin.partyKey=x?ym(now)+'-'+x.d:'';
+  fin.partyKey=x?ym(now)+'-'+x.d:'';const bb=bonusBand(f.growth);fin.band=bb?bb[0]:'';fin.paceText=f.growth!=null?(f.growth>=0?'超前 ':'落後 ')+Math.abs(Math.round(f.growth*100))+'%':'';
   const ds=Object.values(f.byDay).filter(y=>y.total>0).sort((a,b)=>a.d-b.d),ov=y=>{const a=f.tgt.types[y.d-1]==='h'?f.fcBasis.weF:f.fcBasis.wdF;return a&&dayRev(y)>a};
   let k=0;for(let i=ds.length-1;i>=0&&ov(ds[i]);i--)k++;fin.streak=fresh?k:0;
   const others=ds.filter(y=>x&&y.d!==x.d);fin.record=!!(fresh&&x&&others.length>=3&&day>Math.max(...others.map(dayRev)))}}
@@ -2580,6 +2598,9 @@ function shopData(){
   short:(()=>{const a=portalAlerts(now).find(x=>x.day);return a?{t:a.t,s:a.s}:null})(),
   pay:routineList(now).filter(r=>['hr','bonus','acct','sched'].includes(r.sys)&&(r.soon||r.late)).map(r=>({t:r.name,s:r.late?'已過期':r.diff===0?'今天':`還有 ${r.diff} 天`,w:r.late})),
   birthdays:[],
+  regulars:memosToday(now).filter(x=>!x.done&&/熟客|訂位|預約/.test(x.m.t)).map(x=>({t:x.m.t.replace(/熟客|訂位|預約|[:：]/g,'').trim()||x.m.t})),
+  calm:!closed&&t>=CLOSE&&!FEED.pend.length&&!portalAlerts(now).some(a=>a.w),
+  review:now.getDay()===1?shopReview(now):null,
   on:{pin:()=>openPin(),ops:()=>go('ops'),paper:()=>go('paper'),team:()=>go('team')}};
 }
 function editAct(fn){
