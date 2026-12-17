@@ -2538,6 +2538,8 @@ setInterval(()=>{if(PAGE==='today'&&!document.hidden)shopPush()},20000);
 function shopPush(){if(window.Shop3D&&SHOPHOST&&SHOPHOST.isConnected)try{Shop3D.update(shopData())}catch(e){console.error(e)}}
 
 /* 誰是第一天上班（看匯入過的班表裡最早出現的那天） */
+/* 打卡系統正式上線前，場上的人先照班表；上線後改成 true 就照實際打卡 */
+const SHOP_BY_CLOCK=false;
 let SHOPFD=null,SHOPFDK='';
 function shopFirstDay(n){
  const ks=Object.keys(S.schedules||{}).sort(),sig=ks.map(k=>k+(S.schedules[k].importedAt||0)).join();
@@ -2564,7 +2566,7 @@ function shopData(){
  const isMe=n=>/^kaka$/i.test(n)||n===ME||al[n]===ME;
  const mk=CLK.state==='ok';
  let floor=[];
- if(mk)clkPeople().forEach(p=>{const s=p.st;if(!s||!s.in||s.k==='done')return;floor.push({name:p.name,st:s.k==='rest'?'rest':'in',clockText:s.t})});
+ if(SHOP_BY_CLOCK&&mk)clkPeople().forEach(p=>{const s=p.st;if(!s||!s.in||s.k==='done')return;floor.push({name:p.name,st:s.k==='rest'?'rest':'in',clockText:s.t})});
  else if(st)st.rows.forEach(x=>{if(x.segs.some(p=>p[0]<=t&&t<p[1]))floor.push({name:x.name,st:'in',clockText:shortOf(x.c)})});
  const myC=meOn(now)||{kind:'none'},support=!closed&&(myC.kind==='support'||myC.kind==='support10')&&t>=T0&&t<T1;
  if(support)floor=floor.filter(x=>!isMe(x.name));
@@ -2586,7 +2588,7 @@ function shopData(){
   const others=ds.filter(y=>x&&y.d!==x.d);fin.record=!!(fresh&&x&&others.length>=3&&day>Math.max(...others.map(dayRev)))}}
  const at=x=>x?pad(new Date(x).getHours())+':'+pad(new Date(x).getMinutes()):'';
  const tz=OPS.tea||{},teaDone=!!(tz.today&&ymd(new Date(tz.today))===today);
- const clock=mk?{ok:true,miss:clkPeople().filter(p=>p.st&&p.st.k==='late'&&!(p.st.late!=null&&p.st.late<15)&&!(p.st.over!=null&&p.st.over<5)).map(p=>p.name+' '+p.st.t).concat(clkPending().length?[`${clkPending().length} 件打卡申請`]:[]),
+ const clock=mk?{ok:true,miss:!SHOP_BY_CLOCK?[]:clkPeople().filter(p=>p.st&&p.st.k==='late'&&!(p.st.late!=null&&p.st.late<15)&&!(p.st.over!=null&&p.st.over<5)).map(p=>p.name+' '+p.st.t).concat(clkPending().length?[`${clkPending().length} 件打卡申請`]:[]),
   list:clkPeople().map(p=>({n:p.name,t:p.st?p.st.t:'',k:p.st&&p.st.k==='ok'?'ok':p.st&&p.st.k==='late'?'w':''})),req:clkPending().length}:{ok:false,miss:[],list:[]};
  const lk={};['prep','tea','leave','stock'].forEach(k=>{const s=sysById(k);if(usable(s))lk[k]=s.url});lk.clock=CLK_URL+'#admin';
  const alerts=FEED.pend.map(c=>({w:1,t:`${pendName(c)} 的排休申請`,s:`${md(c.start)}–${md(c.end)}`})).concat(portalAlerts(now));
