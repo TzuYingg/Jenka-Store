@@ -1402,6 +1402,7 @@ body.shophome.shopfull:not(.shopnav) .top{transform:translateY(-115%);opacity:0;
 .kshop .kmenu b{position:absolute;right:-3px;top:-3px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#E9634E;color:#fff;font-size:11px;line-height:18px;font-weight:800}
 .kshop .kmenu b:empty{display:none}
 .kshop .kdown{left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);width:40px;height:26px;background:none;opacity:.7;animation:kdn 2.2s ease-in-out infinite}
+.kshop:has(.s3-pop.on) .kdown{display:none}
 @keyframes kdn{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,5px)}}
 body.shopnav .kshop .kmenu i{background:transparent;box-shadow:none}
 body.shopnav .kshop .kmenu i::before,body.shopnav .kshop .kmenu i::after{content:'';position:absolute;left:13px;top:21px;width:18px;height:2px;background:#221815;transform:rotate(45deg)}
@@ -1422,7 +1423,7 @@ body.shopnav .kshop .kmenu i::after{transform:rotate(-45deg)}
 <div class="modal" id="modal" role="dialog"></div>
 <div class="toastm" id="toastm" role="status"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="shop3d.js" defer onerror="window.SHOPFAIL=1"></script>
+<script src="shop3d.js?v=20261219" defer onerror="window.SHOPFAIL=1"></script>
 <script>
 
 /* KaKa. ── 庄腳 JenKa 老闆娘的入口 */
@@ -1721,10 +1722,14 @@ async function loadOps(){
 }
 async function loadOps0(){
  const now=new Date(),t=ymd(now),wd=now.getDay(),safe=p=>getJ(p).catch(()=>undefined);
- const[day,items,areas,ws,sub,ord,opt,tn,tt,pst]=await Promise.all([safe('jenka-shouban/days/'+t),safe('jenka-shouban/items'),safe('jenka-shouban/areas'),safe('jenka/global/weeklySchedule/'+wd),safe('jenka/'+t+'/submitted'),safe('jenka/'+t+'/ordered'),safe('jenka/'+t+'/optInToday'),safe('jenkaTea/planNext'),safe('jenkaTea/planToday'),safe('jenka-shouban/staff')]);
+ const[day,items,areas,ws,sub,ord,opt,tn,tt,pst,dty]=await Promise.all([safe('jenka-shouban/days/'+t),safe('jenka-shouban/items'),safe('jenka-shouban/areas'),safe('jenka/global/weeklySchedule/'+wd),safe('jenka/'+t+'/submitted'),safe('jenka/'+t+'/ordered'),safe('jenka/'+t+'/optInToday'),safe('jenkaTea/planNext'),safe('jenkaTea/planToday'),safe('jenka-shouban/staff'),safe('jenka-shouban/dayType')]);
  if(day===undefined&&items===undefined&&ws===undefined){OPS.err=true;return}
  const D=day||{},tasks=vals(D.tasks),today=tasks.filter(x=>(x['for']||'today')==='today'),tmr=tasks.filter(x=>x['for']==='tmr'),routine=vals(D.routine);
- const ar=new Set(vals(areas).map(a=>a.name).filter(Boolean)),due=vals(items).filter(it=>ar.has(it.area)&&!it.tuibing&&(it.daily||(Array.isArray(it.days)&&it.days.includes(wd)))),cn=D.counts||{};
+ const ar=new Set(vals(areas).map(a=>a.name).filter(Boolean));
+ if(items!==undefined&&areas!==undefined)CNT.base={items:vals(items).filter(it=>it.name&&ar.has(it.area)),dayType:dty||{}};
+ if(day!==undefined)CNT.today={k:t,counts:D.counts||{},tuibing:D.tuibing||{},saved:D.countSaved||''};
+ loadCounts();
+ const due=vals(items).filter(it=>ar.has(it.area)&&!it.tuibing&&(it.daily||(Array.isArray(it.days)&&it.days.includes(wd)))),cn=D.counts||{};
  /* 照備料系統「人員」的順序排；當天有上班但沒分到工作的人也列出來 */
  const staff=vals(pst).filter(x=>x.name),order=staff.map(x=>x.name),wk=Array.isArray(D.working)?D.working:Object.keys(D.working||{}).filter(k=>D.working[k]);
  const ppl={};wk.forEach(n=>{if(n&&n!=='未指派')ppl[n]={n,done:0,total:0,left:[]}});
@@ -1741,6 +1746,26 @@ async function loadOps0(){
  const latest={};reps.forEach((r,i)=>{const dk=ymd(addD(now,-i));Object.entries(r||{}).forEach(([id,x])=>{if(!x)return;const o=latest[id];if(!o||dk>o.date||(dk===o.date&&(x.timestamp||0)>(o.timestamp||0)))latest[id]=Object.assign({},x,{date:dk})})});
  OPS.low=Object.entries(latest).filter(([id,x])=>!x.ordered&&!x.dismissed&&sItems&&sItems[id]).map(([id,x])=>({name:sItems[id].name||'品項',unit:sItems[id].unit||'',qty:x.qty,by:x.reporter||'',date:x.date,time:x.time||''})).slice(0,6);
  OPS.ok=true;OPS.err=false;OPS.at=Date.now();
+}
+/* 每日盤點結果：今天＋前 6 天，只讀備料系統 */
+const CNT={base:null,today:null,past:{},bad:{},busy:false};
+async function loadCounts(){
+ if(CNT.busy)return;CNT.busy=true;
+ try{const now=new Date(),miss=[1,2,3,4,5,6].map(i=>ymd(addD(now,-i))).filter(k=>!(k in CNT.past));
+  await Promise.all(miss.map(async k=>{try{const[c,tb,sv]=await Promise.all(['counts','tuibing','countSaved'].map(x=>getJ('jenka-shouban/days/'+k+'/'+x)));CNT.past[k]={counts:c||{},tuibing:tb||{},saved:sv||''};delete CNT.bad[k]}catch(e){CNT.bad[k]=1}}));
+  if(miss.length)shopPush();
+ }finally{CNT.busy=false}
+}
+/* 標準量照隔天是平日、平假日還是假日來比，跟備料系統的算法一樣 */
+function countDays(){
+ const B=CNT.base;if(!B||!CNT.today)return[];const now=new Date(),tier={0:'hol',1:'ph',6:'hol'};
+ const out=[];for(let i=0;i<7;i++){const d=addD(now,-i),k=ymd(d),D=i===0?(CNT.today.k===k?CNT.today:null):CNT.past[k],nx=addD(d,1),ty=(B.dayType||{})[ymd(nx)]||tier[nx.getDay()]||'wk';
+  const std=it=>+(ty==='ph'&&it.stdPH!=null?it.stdPH:ty==='hol'&&it.stdHol!=null?it.stdHol:it.std)||0;
+  const label=`${i===0?'今天 ':i===1?'昨天 ':''}${d.getMonth()+1}/${d.getDate()}（${WK[d.getDay()]}）`;
+  if(!D){if(i===0||CNT.bad[k])out.push({k,label,err:1,items:[],done:0,total:0});continue}
+  const items=B.items.map(it=>{const s=std(it);if(it.tuibing)return{n:it.name,tb:1,st:D.tuibing[it.name]?'ok':'todo'};const q=D.counts[it.name];return{n:it.name,u:it.unit||'',q,std:s,st:q==null?'todo':q<s?'low':'ok'}}),m=items.filter(x=>!x.tb);
+  out.push({k,label,items,done:m.filter(x=>x.q!=null).length,total:m.length,saved:D.saved})}
+ return out;
 }
 async function refreshOps(){const before=JSON.stringify([OPS.prep,OPS.stock,OPS.tea,OPS.err]);await loadOps();if(JSON.stringify([OPS.prep,OPS.stock,OPS.tea,OPS.err])!==before&&PAGE==='today'&&!EDIT&&!document.querySelector('.mform input:focus'))renderPage({calm:true})}
 async function fetchRoster(){
@@ -2587,13 +2612,13 @@ function shopData(){
   let k=0;for(let i=ds.length-1;i>=0&&ov(ds[i]);i--)k++;fin.streak=fresh?k:0;
   const others=ds.filter(y=>x&&y.d!==x.d);fin.record=!!(fresh&&x&&others.length>=3&&day>Math.max(...others.map(dayRev)))}}
  const at=x=>x?pad(new Date(x).getHours())+':'+pad(new Date(x).getMinutes()):'';
- const tz=OPS.tea||{},teaDone=!!(tz.today&&ymd(new Date(tz.today))===today);
+ const tz=OPS.tea||{},isTd=x=>!!(x&&ymd(new Date(x))===today),teaAt=x=>x?(isTd(x)?'今天 ':md(ymd(new Date(x)))+' ')+at(x):'';/* 下班盤點做完就關火 */
  const clock=mk?{ok:true,miss:!SHOP_BY_CLOCK?[]:clkPeople().filter(p=>p.st&&p.st.k==='late'&&!(p.st.late!=null&&p.st.late<15)&&!(p.st.over!=null&&p.st.over<5)).map(p=>p.name+' '+p.st.t).concat(clkPending().length?[`${clkPending().length} 件打卡申請`]:[]),
   list:clkPeople().map(p=>({n:p.name,t:p.st?p.st.t:'',k:p.st&&p.st.k==='ok'?'ok':p.st&&p.st.k==='late'?'w':''})),req:clkPending().length}:{ok:false,miss:[],list:[]};
  const lk={};['prep','tea','leave','stock'].forEach(k=>{const s=sysById(k);if(usable(s))lk[k]=s.url});lk.clock=CLK_URL+'#admin';
  const alerts=FEED.pend.map(c=>({w:1,t:`${pendName(c)} 的排休申請`,s:`${md(c.start)}–${md(c.end)}`})).concat(portalAlerts(now));
  return{now:Date.now(),open:!closed,staff,kaka:{seated:support},alerts,fin,partyKey:fin&&fin.partyKey,prep:P,
-  tea:{done:teaDone,todayText:teaDone?at(tz.today)+' 點好':'今天還沒點',nextText:tz.next?(ymd(new Date(tz.next))===today?'今天 ':md(ymd(new Date(tz.next)))+' ')+at(tz.next):''},
+  tea:{ok:!!OPS.tea,done:isTd(tz.next),todayText:teaAt(tz.today),nextText:teaAt(tz.next)},count:countDays(),
   clock,leave:{n:FEED.pend.length,list:FEED.pend.map(c=>({name:pendName(c),range:`${md(c.start)}–${md(c.end)}`}))},
   stock:OPS.ok&&OPS.src&&OPS.src.stock?Object.assign({},OPS.stock,{low:OPS.low||[]}):null,links:lk,
   paper:(()=>{const pa=paperAlerts(now);return pa.length?{n:pa.length,list:pa.map(a=>a.t)}:null})(),
