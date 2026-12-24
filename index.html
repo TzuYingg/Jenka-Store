@@ -25,9 +25,9 @@
 })();
 </script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{
  --iv:#FAF6F0;--iv2:#F3EEE6;--card:#FFFFFF;--ink:#221815;--ink2:#3B2E28;--sub:#5A4E48;--mu:#8E847E;--faint:#C9BFB6;--hl:#EADFD2;
@@ -1423,9 +1423,13 @@ body.shopnav .kshop .kmenu i::after{transform:rotate(-45deg)}
 <div class="dim" id="dim"></div>
 <div class="modal" id="modal" role="dialog"></div>
 <div class="toastm" id="toastm" role="status"></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="shop3d.js?v=20261222a" defer onerror="window.SHOPFAIL=1"></script>
 <script>
+/* 網路請求最多等 15 秒（記帳 Apps Script 等 45 秒），逾時就當作讀不到，不會一直卡在讀取中 */
+(function(){const F=window.fetch;if(!F)return;window.fetch=function(u,o){o=o||{};if(o.signal||typeof AbortController==='undefined')return F.call(this,u,o);
+ const c=new AbortController(),ms=/script\.google/.test(String(u))?45000:15000,t=setTimeout(()=>c.abort(),ms);
+ return F.call(this,u,Object.assign({},o,{signal:c.signal})).then(r=>{clearTimeout(t);return r},e=>{clearTimeout(t);throw e})}})();
+let XLSX_P=null;const needXLSX=()=>window.XLSX?Promise.resolve(window.XLSX):(XLSX_P=XLSX_P||new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';sc.onload=()=>window.XLSX?ok(window.XLSX):no(new Error('讀 Excel 的工具載不下來，請確認有網路再試一次。'));sc.onerror=()=>{XLSX_P=null;sc.remove();no(new Error('讀 Excel 的工具載不下來，請確認有網路再試一次。'))};document.head.appendChild(sc)}));
 
 /* KaKa. ── 庄腳 JenKa 老闆娘的入口 */
 const ME='KaKa';
@@ -1486,11 +1490,12 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 let fresh=true;try{fresh=!localStorage.getItem(LS)}catch(e){}
 let S=load();
 
-function load(){try{const v=JSON.parse(localStorage.getItem(LS));if(v){const o=Object.assign(clone(DEF),v);
+function load(){try{const v=JSON.parse(localStorage.getItem(LS));if(v&&typeof v==='object'&&!Array.isArray(v)){const o=fixShape(Object.assign(clone(DEF),v));
  o.sys.forEach(s=>{const d=DEF.sys.find(x=>x.id===s.id);if(d){if(s.desc==null||s.id==='leave')s.desc=d.desc;if(s.soon==null&&d.soon)s.soon=true;if(s.soon&&!d.soon&&s.id==='clock')delete s.soon;if(!s.url&&d.url)s.url=d.url}});
  DEF.sys.forEach((d,i)=>{if(!o.sys.find(x=>x.id===d.id))o.sys.splice(Math.min(i,o.sys.length),0,clone(d))});
  if(!o.fb)o.fb=DEF.fb;return o}}catch(e){}return clone(DEF)}
-function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+function fixShape(o){Object.keys(DEF).forEach(k=>{const d=DEF[k],v=o[k];if(v==null||d==null)return;if(Array.isArray(d)!==Array.isArray(v)||typeof d!==typeof v)o[k]=clone(d)});if(Array.isArray(o.sys))o.sys=o.sys.filter(x=>x&&typeof x==='object'&&x.id);return o}
+let LSWARN=0;function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){if(!LSWARN++&&typeof toast==='function')setTimeout(()=>toast(S.fb?'這台裝置存不下，資料先放在雲端':'這台裝置存不下，請清一下瀏覽器空間'),0)}}
 let pushT=null;
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1537,7 +1542,7 @@ async function sync(){
   S.updatedAt=Math.max(S.updatedAt||0,R.updatedAt||0,...Object.values(lkt));
   if(Object.keys(up).length){up.updatedAt=S.updatedAt;const w=await fetch(fbUrl(),{method:'PATCH',body:JSON.stringify(up)});if(!w.ok)throw 0}
   setBase();saveLocal();syncState='on';
-  if(took){applyLayoutA();renderNav();finCfgLoad();finSig='';if(!document.querySelector('.modal.on input:focus,.mform input:focus,textarea:focus'))renderPage({calm:true})}
+  if(took){fixShape(S);applyLayoutA();renderNav();finCfgLoad();finSig='';if(!document.querySelector('.modal.on input:focus,.mform input:focus,textarea:focus'))try{renderPage({calm:true})}catch(e){console.error(e)}}
   autoBackup();
  }catch(e){syncState='err'}
  syncing=false;paintSync();
@@ -1553,7 +1558,7 @@ async function autoBackup(){
  if(last===today)return;
  try{
   const r=await fetch(fbBase()+'/kakaPortalBackup.json?shallow=true');if(!r.ok)return;const ks=Object.keys(await r.json()||{});
-  if(!ks.includes(today)){const o=shareable();delete o._kt;await fetch(fbBase()+'/kakaPortalBackup/'+today+'.json',{method:'PUT',body:JSON.stringify({at:Date.now(),data:o})})}
+  if(!ks.includes(today)){const o=shareable();delete o._kt;const w=await fetch(fbBase()+'/kakaPortalBackup/'+today+'.json',{method:'PUT',body:JSON.stringify({at:Date.now(),data:o})});if(!w.ok)return}
   const cut=ymd(addD(new Date(),-30));
   for(const k of ks)if(/^\d{4}-\d\d-\d\d$/.test(k)&&k<cut)await fetch(fbBase()+'/kakaPortalBackup/'+k+'.json',{method:'DELETE'});
   try{localStorage.setItem(BK_LS,today)}catch(e){}
@@ -1617,7 +1622,7 @@ function parseRules(rows){
  return out.wd.length&&out.we.length?out:null;
 }
 function importSchedule(file){
- return file.arrayBuffer().then(buf=>{
+ return Promise.all([file.arrayBuffer(),needXLSX()]).then(([buf])=>{
   const wb=XLSX.read(buf,{type:'array'});
   const now=new Date(),cy=now.getFullYear(),cm=now.getMonth()+1;
   const found={};
@@ -1829,7 +1834,7 @@ async function loadFinance(force){
   lsSet(FINC_LS,FINC);FST.status='ok';FST.err='';FST.at=Date.now();
  }catch(e){
   if(e.auth){FIN.key='';lsSet(FIN_LS,FIN);FST.status='locked';FST.err='通關碼不對，請重新輸入。'}
-  else{FST.status=FINC[mk]?'ok':'err';FST.err=FINC[mk]?'暫時連不到記帳系統，顯示的是上次讀到的數字。':'連不到記帳系統：'+e.message}
+  else{FST.status=FINC[mk]?'ok':'err';FST.err=FINC[mk]?'暫時連不到記帳系統，顯示的是上次讀到的數字。':'連不到記帳系統：'+(e.name==='AbortError'?'等太久沒有回應':e.name==='SyntaxError'?'回傳的不是資料':e.message)}
  }
  finBusy=false;refreshFin();
 }
@@ -2040,7 +2045,7 @@ function weekData(now){
 function stage(s,now){
  if(s.where==='電腦'&&isWeb)return`<div class="lock">${icon(s.id,'#9A9E94',24)}</div>`;
  switch(s.id){
-  case'leave':{const n=FEED.pend.length;if(!FEED.ok)return`<div class="toast t3"></div><div class="toast t2"></div><div class="toast t1"><b style="color:#C9BFB6">●</b> 讀取中…</div>`;
+  case'leave':{const n=FEED.pend.length;if(!FEED.ok)return`<div class="toast t3"></div><div class="toast t2"></div><div class="toast t1"><b style="color:#C9BFB6">●</b> ${FEED.err?'暫時讀不到':'讀取中…'}</div>`;
    return n?`<div class="toast t3"></div><div class="toast t2"></div><div class="toast t1"><b style="color:#E9634E">●</b> 待確認 ${n} 件</div><span class="cbd">${n}</span>`:`<div class="pill"><span class="bx">${TICK('#fff',10)}</span>沒有待確認</div>`}
   case'stock':return`<div class="bell"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#221815" stroke-width="1.6"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4z"/><path d="M10 21h4"/></svg></div>`;
   case'prep':return`<div class="prepbar"><div><i style="--w:90%"></i></div><div><i style="--w:60%;transition-delay:.15s"></i></div><div><i style="--w:35%;transition-delay:.3s"></i></div></div>`;
@@ -2899,7 +2904,8 @@ function renderPage(opt={}){
  const st=$('stage');st.classList.toggle('calm',!!opt.calm);
  if(!(EDIT&&PAGE==='today')&&!(BEDIT&&PAGE!=='today'))EPH=false;
  document.body.classList.toggle('phv',EPH);
- st.innerHTML=blkEditHead()+PAGE_FN[PAGE]()+blkBarHTML();
+ let body;try{body=PAGE_FN[PAGE]()}catch(e){console.error(e);if(opt.strict)throw e;body=`<div class="phead">${typeof DOGS!=='undefined'?dogPic('oops'):''}<h1 style="font-size:26px">這一頁暫時打不開</h1><p class="tip">等一下再點一次，或重新整理。</p></div>`}
+ st.innerHTML=blkEditHead()+body+blkBarHTML();
  st.classList.toggle('bediting',BEDIT&&PAGE!=='today');
  applyBlocks(st);
  if(BEDIT&&PAGE!=='today')st.insertAdjacentHTML('beforeend',blkTrayHTML(st));
@@ -3126,7 +3132,7 @@ function openModal(kind){
   const toBind=()=>{const box=m.querySelector('#toBox');if(!box)return;box.querySelectorAll('[data-tomv]').forEach(b=>b.onclick=()=>{const[id,d]=b.dataset.tomv.split('|');const ids=PAGES.filter(p=>p.id!=='today').map(p=>p.id),i=ids.indexOf(id),j=i+(+d);if(j<0||j>=ids.length)return;[ids[i],ids[j]]=[ids[j],ids[i]];S.tabOrder=ids;save();renderNav();box.innerHTML=tabOrderHTML();toBind()})};toBind();
   if($('toReset'))$('toReset').onclick=()=>{delete S.tabOrder;save();renderNav();const box=m.querySelector('#toBox');if(box){box.innerHTML=tabOrderHTML();toBind()}};
   bindClockSet(m);
-  $('impJ').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const v=JSON.parse(t),fb=S.fb;S=Object.assign(clone(DEF),v,{fb});S._kt={};save();closeModal();renderNav();renderPage({calm:true})}catch(err){const g=$('setMsg');g.className='msg err';g.textContent='這個檔案讀不出來，請用「匯出備份」存下的檔案。'}})};
+  $('impJ').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const v=JSON.parse(t),fb=S.fb;if(!v||typeof v!=='object'||Array.isArray(v))throw 0;S=fixShape(Object.assign(clone(DEF),v,{fb}));S._kt={};save();closeModal();renderNav();renderPage({calm:true})}catch(err){const g=$('setMsg');g.className='msg err';g.textContent='這個檔案讀不出來，請用「匯出備份」存下的檔案。'}})};
   bindImport(m);
  }
  m.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{closeModal();renderNav();renderPage({calm:true})});
@@ -3538,7 +3544,7 @@ function sysInfo(s,now){
   case'prep':{if(!OPS.ok)return{a:0,st:OPS.err?'抓不到':'讀取中…',items:[]};if(OPS.src&&OPS.src.prep===false&&!(OPS.stale&&OPS.stale.prep))return{a:1,st:'抓不到備料資料',items:['不是大家沒做，等一下會再試']};
    const P=OPS.prep,it=[`例行 ${P.routine.done}/${P.routine.total}・盤點 ${P.count.done}/${P.count.total}`];if(P.un.length)it.push(`還有 ${P.un.length} 項沒指派`);it.push(P.tmr?`明天的工作已排 ${P.tmr} 項`:'明天的工作還沒排');
    return{a:P.un.length?1:0,st:P.today.total?`今日工作 ${P.today.done}/${P.today.total}`:'今天沒有工作',items:it}}
-  case'tea':{const T=OPS.tea;if(!OPS.ok||!T)return{a:0,st:'讀取中…',items:[]};const it=[];if(T.today)it.push(`即時盤點 ${isT(T.today)?'今天 '+hh(T.today):md(ymd(new Date(T.today)))+' '+hh(T.today)}`);if(T.next)it.push(`下班盤點 ${isT(T.next)?'今天 '+hh(T.next):md(ymd(new Date(T.next)))+' '+hh(T.next)}`);
+  case'tea':{const T=OPS.tea;if(!OPS.ok||!T)return{a:0,st:OPS.err||(OPS.src&&OPS.src.tea===false)?'抓不到':'讀取中…',items:[]};const it=[];if(T.today)it.push(`即時盤點 ${isT(T.today)?'今天 '+hh(T.today):md(ymd(new Date(T.today)))+' '+hh(T.today)}`);if(T.next)it.push(`下班盤點 ${isT(T.next)?'今天 '+hh(T.next):md(ymd(new Date(T.next)))+' '+hh(T.next)}`);
    return{a:0,st:isT(T.today)?'今天盤點過了':isT(T.next)?'下班盤點過了':'今天還沒盤點',items:it.length?it:['還沒有盤點紀錄']}}
   case'acct':{if(FST.status==='locked')return{a:0,st:'營運數字上了鎖',items:['到營運頁輸入記帳通關碼']};const f=FST.status==='ok'&&finStats(now);if(!f)return{a:0,st:FST.status==='err'?'抓不到':'讀取中…',items:[]};
    const lc=f.lastCash;if(!lc)return{a:0,st:'這個月還沒有錢盒紀錄',items:[]};const c=cashLabel(lc.cashDiff),bad=c.k!=='ok';
@@ -3909,7 +3915,7 @@ if(fresh){const d=new Date(),k=ym(d);S.routineDone[k]={};S.routines.forEach(r=>{
 (function(){const t=ymd(new Date()),n=S.tasks.length;S.tasks=S.tasks.filter(x=>!x.done||x.doneDay===t);if(S.tasks.length!==n)saveLocal()})();
 (function(){const f=fromHash();PAGE=f.id;SELDAY=f.day;hist('replaceState',{p:PAGE,day:SELDAY},'',location.hash||'#today')})();
 if(S.finCfg)finCfgLoad();else if(FIN.tgt||FIN.lineRate||FIN.uberRate)finCfgSave();
-try{applyLayoutA();applyLayout3();TILE_FN.fin=tileFin3;TILE_FN.apps=tileApps;ensureLists();renderNav();renderPage()}catch(e){$('stage').innerHTML=`<div class="phead"><span class="eb">Error</span>${typeof DOGS!=='undefined'?dogPic('oops'):''}<h1 style="font-size:26px">頁面載入時出了點問題</h1><p>請截圖這段文字給 Claude：${esc(e&&e.message||e)}</p></div>`;console.error(e)}
+try{applyLayoutA();applyLayout3();TILE_FN.fin=tileFin3;TILE_FN.apps=tileApps;ensureLists();renderNav();renderPage({strict:true})}catch(e){$('stage').innerHTML=`<div class="phead"><span class="eb">Error</span>${typeof DOGS!=='undefined'?dogPic('oops'):''}<h1 style="font-size:26px">頁面載入時出了點問題</h1><p>請截圖這段文字給 Claude：${esc(e&&e.message||e)}</p></div>`;console.error(e)}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>placeInd(false));
 pull();fetchRoster();loadFinance();clockInit();loadPaper();setInterval(()=>{if(document.visibilityState==='visible')loadFinance()},5*60e3);
 setInterval(()=>{if(!document.hidden)fetchRoster()},60000);
