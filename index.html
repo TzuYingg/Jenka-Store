@@ -1414,6 +1414,7 @@ body.shopnav .kshop .kmenu i::after{transform:rotate(-45deg)}
 .kshop .kload{position:absolute;inset:0;display:grid;place-items:center;color:#5E7A4F;font-size:13px;font-weight:700;letter-spacing:.1em}
 @media (max-width:899px){.kshop{margin:0 12px 6px;border-radius:36px 20px 20px 20px;height:calc(100svh - 170px)}}
 .dogpic{display:block;width:min(210px,62%);height:auto;margin:6px auto 10px}
+.kq-bubs{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden;border-radius:inherit}.kq-bub{position:absolute;left:0;top:0;pointer-events:auto;display:flex;align-items:center;gap:7px;padding:8px 14px 8px 12px;margin-top:-9px;border:0;border-radius:999px;background:#FFFDF9;color:#221815;font:700 13px/1.2 inherit;white-space:nowrap;box-shadow:0 3px 12px rgba(34,24,21,.16);cursor:pointer;will-change:transform}.kq-bub::after{content:"";position:absolute;left:var(--tx,50%);bottom:-6px;margin-left:-6px;border:6px solid transparent;border-top-color:#FFFDF9;border-bottom:0}.kq-on .s3-bub{display:none!important}.kq-bub.far::after{display:none}.kq-bub i{width:8px;height:8px;border-radius:50%;background:#EDA833;flex:none}.kq-bub.r i{background:#D9543F}
 </style>
 </head>
 <body>
@@ -1423,7 +1424,7 @@ body.shopnav .kshop .kmenu i::after{transform:rotate(-45deg)}
 <div class="dim" id="dim"></div>
 <div class="modal" id="modal" role="dialog"></div>
 <div class="toastm" id="toastm" role="status"></div>
-<script src="shop3d.js?v=20261222a" defer onerror="window.SHOPFAIL=1"></script>
+<script src="shop3d.js?v=20261225a" defer onerror="window.SHOPFAIL=1"></script>
 <script>
 /* 網路請求最多等 15 秒（記帳 Apps Script 等 45 秒），逾時就當作讀不到，不會一直卡在讀取中 */
 (function(){const F=window.fetch;if(!F)return;window.fetch=function(u,o){o=o||{};if(o.signal||typeof AbortController==='undefined')return F.call(this,u,o);
@@ -2558,9 +2559,45 @@ function shopAttach(){
  if(!Shop3D.mount(SHOPHOST)){window.SHOPFAIL=1;document.body.classList.remove('shophome','shopfull');renderPage({calm:true});return}
  if(SHOPIO)SHOPIO.disconnect();
  if('IntersectionObserver' in window){SHOPIO=new IntersectionObserver(es=>{const r=es[0].intersectionRatio;document.body.classList.toggle('shopfull',r>.4);if(r<=.4)document.body.classList.remove('shopnav')},{threshold:[0,.2,.4,.6,.8,1]});SHOPIO.observe(slot)}
- shopPush();
+ shopPush();BUB.at=0;bubKick();
 }
 let SHOPIO=null;
+
+/* ---------- 店裡的問題泡泡：只有要處理的事才冒出來，點了打開那張卡 ---------- */
+function sceneIssues(now){
+ const out=[],m=now.getHours()*60+now.getMinutes(),closed=isClosed(now),lv=(a,b)=>m>=b?'r':m>=a?'o':'';
+ if(!closed&&OPS.ok){
+  const K=OPS.stock;if(K&&OPS.src&&OPS.src.stock&&K.left.length){const l=lv(11*60,13*60);if(l)out.push({k:'stock',lv:l,t:K.left.slice(0,2).join('、')+(K.left.length>2?` 等 ${K.left.length} 家`:'')+'還沒叫貨'})}
+  const P=OPS.prep;if(P&&OPS.src&&OPS.src.prep&&m<15*60){const n=P.today.total-P.today.done+P.routine.total-P.routine.done,l=lv(12*60+30,13*60+30);if(n>0&&l)out.push({k:'prep',lv:l,t:`備料還有 ${n} 項沒做完`})}
+  const T=OPS.tea;if(T&&OPS.src&&OPS.src.tea&&!(T.next&&ymd(new Date(T.next))===ymd(now))){const l=lv(14*60+10,14*60+40);if(l)out.push({k:'tea',lv:l,t:'茶還沒下班盤點'})}
+ }
+ if(!closed&&CLK.state==='ok')clkPeople().forEach(p=>{const st=p.st;if(!st||st.k!=='late')return;
+  if(st.late!=null&&st.late>=15)out.push({k:'who:'+[p.name].concat(p.aliases||[]).join('|'),lv:'r',t:`${p.name}還沒打卡`});
+  else if(st.noOut)out.push({k:'who:'+[p.name].concat(p.aliases||[]).join('|'),lv:'o',t:`${p.name}還沒打下班卡`})});
+ if(FEED.pend&&FEED.pend.length)out.push({k:'leave',lv:'o',t:`排休有 ${FEED.pend.length} 件等妳核准`});
+ return out.sort((a,b)=>(a.lv==='r'?0:1)-(b.lv==='r'?0:1));
+}
+let BUB={list:[],at:0,raf:0,el:null};
+function bubTick(){
+ BUB.raf=0;
+ const host=SHOPHOST,on=host&&host.isConnected&&PAGE==='today'&&!EDIT&&!document.hidden&&window.Shop3D&&Shop3D._pins;
+ if(!on){if(BUB.el){BUB.el.innerHTML='';BUB.el.dataset.sig=''}if(host)host.classList.remove('kq-on');return}
+ const t=Date.now();if(t-BUB.at>5000){BUB.at=t;try{BUB.list=sceneIssues(new Date())}catch(e){BUB.list=[]}}
+ if(!BUB.el||!BUB.el.isConnected){BUB.el=document.createElement('div');BUB.el.className='kq-bubs';host.appendChild(BUB.el);
+  BUB.el.addEventListener('click',e=>{const b=e.target.closest('.kq-bub');if(b){e.stopPropagation();try{Shop3D._tap(b.dataset.k)}catch(_){}}})}
+ const pop=host.querySelector('.s3-pop.on');let pins={};
+ if(!pop&&BUB.list.length)try{pins=Shop3D._pins(BUB.list.map(x=>x.k))}catch(e){}
+ const cv=host.querySelector('canvas'),ox=cv?cv.offsetLeft:0,oy=cv?cv.offsetTop:0;
+ const show=pop?[]:BUB.list.filter(x=>pins[x.k]&&pins[x.k].on).slice(0,3),sig=show.map(x=>x.k+x.lv+x.t).join('/');
+ if(BUB.el.dataset.sig!==sig){BUB.el.dataset.sig=sig;BUB.el.innerHTML=show.map(x=>`<button class="kq-bub ${x.lv}" data-k="${esc(x.k)}"><i></i>${esc(x.t)}</button>`).join('')}
+ const HW=host.clientWidth,placed=[];host.classList.toggle('kq-on',show.length>0);
+ [...BUB.el.children].map((b,i)=>({b,p:pins[show[i].k]})).sort((u,v)=>v.p.y-u.p.y).forEach(({b,p})=>{const w=b.offsetWidth,h=b.offsetHeight+10,ax=ox+p.x,cx=Math.max(w/2+8,Math.min(HW-w/2-8,ax));let y=oy+p.y-h;
+  for(let n=0;n<4;n++){const hit=placed.find(r=>cx-w/2<r.x+r.w+4&&cx+w/2>r.x-4&&y<r.y+r.h&&y+h>r.y);if(!hit)break;y=hit.y-h}
+  placed.push({x:cx-w/2,y,w,h});b.style.transform=`translate(${Math.round(cx-w/2)}px,${Math.round(y+10)}px)`;b.style.setProperty('--tx',Math.round(Math.max(16,Math.min(w-16,ax-cx+w/2)))+'px');b.classList.toggle('far',y+h<oy+p.y-12)});
+ if(show.length||BUB.list.length)BUB.raf=requestAnimationFrame(bubTick);else setTimeout(()=>{if(!BUB.raf)BUB.raf=requestAnimationFrame(bubTick)},5000);
+}
+function bubKick(){if(!BUB.raf)BUB.raf=requestAnimationFrame(bubTick)}
+setInterval(bubKick,5000);document.addEventListener('visibilitychange',bubKick);
 /* 讓場景貼齊整個螢幕（左右、上面都不留白） */
 function shopFit(){const sl=$('kshopSlot');if(!sl)return;sl.style.marginLeft='0px';sl.style.marginTop='0px';sl.style.width='';
  const r=sl.getBoundingClientRect(),W=document.documentElement.clientWidth;sl.style.width=W+'px';sl.style.marginLeft=(-r.left)+'px';sl.style.marginTop=(-(r.top+scrollY))+'px'}
