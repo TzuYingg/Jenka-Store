@@ -1150,12 +1150,18 @@ body.herovis #pinpill{opacity:0;transform:translateY(-6px) scale(.96);pointer-ev
 .c2d{display:flex;gap:3px;margin-left:auto}
 .c2d i{width:6px;height:6px;border-radius:50%}
 .c2d .dr{background:#D9822B}.c2d .dr.dn{background:#E8D6C2}.c2d .dm{background:#E9634E}.c2d .dl{background:#7A6A5E;border-radius:1px;transform:rotate(45deg)}
-.c2a{display:flex;align-items:center;min-height:16px}
-.c2a .ani{--sz:15px;margin:0 0 0 -4px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px #fff}
-.c2a .ani:first-child{margin-left:0}
-@media(min-width:900px){.c2a{min-height:24px}.c2a .ani{--sz:23px}}
-.c2a .ani::before,.c2a .ani::after,.c2leg .ani::before,.c2leg .ani::after,.dpill .ani::before,.dpill .ani::after{display:none}
-.c2.today .c2a .ani{box-shadow:0 0 0 1.5px var(--ink)}
+.c2a{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:1px 0;min-height:18px;margin:0 -2px 3px}
+.c2a .ani{--sz:18px;margin:0}
+.c2a.has::after{content:"z";position:absolute;right:1px;top:-9px;font:900 9px/1 var(--sans);color:var(--sub);transform:rotate(-10deg)}
+@media(min-width:900px){.c2a{min-height:30px;gap:4px}.c2a .ani{--sz:30px}.c2a.has::after{content:"z z";position:static;font-size:12px;align-self:flex-start}}
+.c2.today .c2a.has::after{color:#fff}
+.ani.nap{border-radius:50%;background:#fff}
+.ani.nap img{transform:rotate(-8deg)}
+.ani.nap svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-8deg)}
+.ani.nap.wish{background:none;outline:1.2px dashed #A08F80;outline-offset:-.5px}
+.ani.nap.wish img,.ani.nap.wish svg{opacity:.72}
+.c2.today .ani.nap.wish{background:#fff}
+.ani.nap.clash{outline:1.6px solid #E9634E;outline-offset:-.5px}
 .c2a em{font-style:normal;font-size:10px;font-weight:700;margin-left:2px;color:var(--sub)}
 .c2.today .c2a em{color:#fff}
 .c2c{align-self:flex-start;font-size:10px;font-weight:900;color:var(--sub);background:#fff;border-radius:6px;padding:0 5px;white-space:nowrap;overflow:hidden;max-width:100%;text-overflow:ellipsis}
@@ -1165,10 +1171,29 @@ body.herovis #pinpill{opacity:0;transform:translateY(-6px) scale(.96);pointer-ev
 .c2.today .mw{background:#F3D9B8}
 .c2leg{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--sub);margin-top:12px}
 .c2leg>span{display:inline-flex;align-items:center;gap:5px}
-.c2leg .ani{--sz:16px;margin:0}
+.c2leg .ani{--sz:20px;margin:0}
 .c2leg i{display:inline-block;width:12px;height:4px;border-radius:2px}
 .c2leg .lw{background:var(--ink)}.c2leg .lr{width:7px;height:7px;border-radius:50%;background:#D9822B}.c2leg .lm{width:7px;height:7px;border-radius:50%;background:#E9634E}.c2leg .ll{width:6px;height:6px;background:#7A6A5E;transform:rotate(45deg)}
 .c2leg .lc{width:13px;height:13px;border-radius:4px;background:repeating-linear-gradient(135deg,#E3DBD0 0 3px,#F8F4EE 3px 6px)}.c2leg .lt{background:#E39A4B}
+.mblk{margin-top:18px}.mbh{display:flex;align-items:baseline;gap:10px}.mbh b{font-size:19px;font-weight:900}.mbh span{font-size:12px;color:var(--sub)}
+.mjs{display:flex;gap:6px;margin-left:auto}.mjs button{height:36px;padding:0 14px;border:0;border-radius:999px;background:#F6F1EA;color:var(--ink);font:700 13px var(--sans);cursor:pointer}
+.mend{margin:14px 0 0;text-align:center;font-size:12px;color:var(--mu)}.c2past{width:100%;margin-top:12px}
+.c2.lack{background:#FBDDB5}.c2.today.lack{background:var(--ink)}
+.c2h .lk{font-style:normal;letter-spacing:-.5px;font-size:10px;font-weight:900;color:#A6480A;margin-left:auto;white-space:nowrap}
+.c2.today .lk{color:#FFC27A}
+.c2h .dt{width:5px;height:5px;border-radius:50%;background:#7A6A5E;margin-left:auto;flex:none}.c2h .lk+.dt{margin-left:2px}.c2.today .dt{background:#fff}
+.v2 .c2a.has::after{display:none}
+.c2past{grid-column:1/-1;border:0;border-radius:10px;background:#F6F1EA;color:var(--sub);font:700 13px var(--sans);padding:11px;cursor:pointer}
+.c2leg .lk2{width:13px;height:13px;border-radius:4px;background:#FBDDB5}.c2leg .ld2{width:6px;height:6px;border-radius:50%;background:#7A6A5E}
+.msheet{position:fixed;left:0;right:0;bottom:0;z-index:300;background:#fff;border-radius:24px 24px 0 0;padding:8px 18px 104px;box-shadow:0 -10px 40px rgba(60,40,20,.22);max-height:76vh;overflow:auto}
+@media(min-width:900px){.msheet{left:50%;right:auto;width:min(860px,92vw);transform:translateX(-50%);padding-bottom:28px}}
+.msheet .grab{width:38px;height:4px;border-radius:2px;background:#DDD3C7;margin:0 auto 8px}
+.msn{display:flex;align-items:center;gap:6px}.msn b{font-size:18px;font-weight:900;min-width:112px;text-align:center}
+.msn button{width:40px;height:40px;border:0;border-radius:50%;background:#F6F1EA;font:700 18px var(--sans);color:var(--ink)}.msn .mx{margin-left:auto}
+.msheet .dinfo{margin-top:8px;padding:0;background:none}.msheet .dih>b,.msheet .dih>small{display:none}
+.msheet .dinfo{display:flex;flex-direction:column}.msheet .dih{order:2;margin:16px 0 0}.msheet .dih .btn2{margin:0;width:100%;background:#F6F1EA;color:var(--ink)}
+.msheet .dpill{background:#FBF7F1}
+.mth{margin-top:14px;border-top:1px solid #EFE7DD;padding-top:12px}.mth small{font-size:12px;font-weight:700;color:var(--sub)}.mth p{margin:6px 0 0;font-size:14px}.mth p i{font-style:normal;font-size:11px;font-weight:700;color:var(--sub);background:#F6F1EA;border-radius:6px;padding:2px 6px;margin-right:8px}
 .dinfo{margin-top:14px;background:#FBF7F1;border-radius:16px;padding:14px 16px}
 .dih{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .dih b{font-size:16px;font-weight:900}.dih small{font-size:12px;color:var(--sub)}
@@ -1178,7 +1203,9 @@ body.herovis #pinpill{opacity:0;transform:translateY(-6px) scale(.96);pointer-ev
 .dig small{display:block;font-size:12px;font-weight:700;color:var(--sub);margin-bottom:6px}
 .dps{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .dpill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;background:#fff;border:1px solid var(--line);border-radius:999px;padding:2px 10px 2px 3px}
-.dpill .ani{--sz:22px;margin:0}
+.dpill .ani{--sz:26px;margin:0}
+.dpill i{font-style:normal;font-size:11px;font-weight:700;color:var(--sub)}.dpill i.w{color:#C9442F}.dpill.wish{border:1px dashed #A08F80}
+.dun{margin:8px 0 0;font-size:12px;color:var(--sub);line-height:1.6}
 .dtxt{font-size:13px;line-height:1.7}
 /* 清單 */
 .ltabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
@@ -2209,6 +2236,11 @@ function animalKeyOf(name){
 }
 function aliasRow(k,v){return`<div class="alrow"><span class="alpv">${k?aniHTML(animalKeyOf(k)):''}</span><input data-alk value="${esc(k)}" placeholder="例如：RX" maxlength="12" aria-label="其他系統用的名字"><span class="alto">是</span><input data-alv value="${esc(v)}" list="rosterNames" placeholder="排休系統裡的名字" maxlength="12" aria-label="排休系統裡的名字"><button type="button" class="x" data-aldel aria-label="刪除這組">×</button></div>`}
 /* 有眼睛的小動物：white＝白眼珠（大的用），sleep＝閉眼睡覺，name＝點了會說話 */
+/* 小尺寸的睡臉（月曆用）：眼皮畫成大弧線，縮小也看得出來在睡 */
+function napHTML(key,cls=''){
+ const lids=(EYE[key]||[]).map(([x,y,,c])=>key==='panda'?`<path d="M${x-6} ${y-2}Q${x} ${y+7} ${x+6} ${y-2}" stroke="#fff" stroke-width="4.5"/>`:`<path d="M${x-8} ${y-1}Q${x} ${y+10} ${x+8} ${y-1}" stroke="${c}"/>`).join('');
+ return`<span class="ani nap${cls?' '+cls:''}" aria-hidden="true"><img src="${AN[key]}" alt=""><svg viewBox="0 0 100 100" fill="none" stroke-width="5.2" stroke-linecap="round">${lids}</svg></span>`;
+}
 function aniHTML(key,o={}){
  const w=!!o.white,eyes=(EYE[key]||[]).map(([x,y,s,c])=>{const D=w?Math.max(11,Math.min(14,s*2.1)):Math.max(5.5,Math.min(8,s));return`<i class="ey" style="left:${x}%;top:${y}%;width:${D.toFixed(1)}%;height:${D.toFixed(1)}%;color:${c}"><span class="pp"></span></i>`}).join('');
  const tag=o.name?'button':'span';
@@ -3189,11 +3221,13 @@ function bindImport(root){
 /* 國定假日（行政院人事行政總處公告；週末本來就算假日，這裡只列平日放假的日子） */
 const HOLI={'2026-12-25':'行憲紀念日','2027-01-01':'元旦','2027-02-04':'春節','2027-02-05':'除夕','2027-02-08':'春節','2027-02-09':'春節補假','2027-02-10':'春節補假','2027-03-01':'228 補假','2027-04-05':'清明節','2027-04-06':'兒童節補假','2027-04-30':'勞動節補假','2027-06-09':'端午節','2027-09-15':'中秋節','2027-09-28':'教師節','2027-10-11':'國慶補假','2027-10-25':'光復節','2027-12-24':'行憲補假','2027-12-31':'元旦補假'};
 /* 排休系統裡的「人力吃緊期」「店休設定」：只讀 */
-const ROST={tight:{},closed:{},done:{}};
+const ROST={tight:{},closed:{},done:{},req:{}};
 async function rosterExtras(){
- const n=new Date(),mks=[-1,0,1,2].map(i=>ym(new Date(n.getFullYear(),n.getMonth()+i,1)));
+ const n=new Date(),mks=[...new Set([0,1,2,-1,3,4].map(i=>ym(new Date(n.getFullYear(),n.getMonth()+i,1))))];
  for(const mk of mks){
   if(ROST.done[mk]&&Date.now()-ROST.done[mk]<10*60e3)continue;
+  /* 員工劃的休：requests/<uid>/<日>={state:'must'|'prefer'|…}；抓不到就留著上次的 */
+  try{ROST.req[mk]=await getJ('jenka-roster/months/'+mk+'/requests')||{}}catch(e){}
   try{
    const[cl,bo]=await Promise.all([getJ('jenka-roster/months/'+mk+'/closures'),getJ('jenka-roster/months/'+mk+'/blackouts')]);ROST.done[mk]=Date.now();
    Object.keys(ROST.closed).filter(k=>k.slice(0,7)===mk).forEach(k=>delete ROST.closed[k]);Object.keys(ROST.tight).filter(k=>k.slice(0,7)===mk).forEach(k=>delete ROST.tight[k]);
@@ -3433,44 +3467,85 @@ function maybeParty(){
    ========================================================= */
 let MOFF=0,MSEL='',MDET=false;
 function offOn(d){const r=dayRec(d);if(!r)return[];return r.people.filter(p=>p!==ME&&parseCell(r.rec[p]).kind==='off')}
-function freeOn(d){const r=dayRec(d);if(!r)return[];return r.people.filter(p=>{const c=parseCell(r.rec[p]);return c.kind==='none'}).map(p=>({n:p,plus:/\+/.test(String(r.rec[p]||''))})).sort((a,b)=>b.plus-a.plus)}
+/* 排休系統的人名換成班表上的名字 */
+function rosterToSched(name,people){
+ const al=Object.assign({},ALIAS_DEF,S.alias||{});
+ return people.find(p=>p===name||al[p]===name)||people.find(p=>[...name].some(c=>/[一-鿿]/.test(c)&&p.includes(c)))||Object.keys(al).find(a=>al[a]===name&&/[一-鿿]/.test(a))||name;
+}
+/* 那天休假的人＝班表的休＋排休系統劃的休。
+   src：off 班表休、must 必休、wish 許願；clash＝劃了休但班表有排班 */
+function restOn(d){
+ const r=dayRec(d),k=ymd(d),people=r?r.people:[],out=offOn(d).map(n=>({n,src:'off'})),has=new Set(out.map(x=>x.n));
+ Object.entries(ROST.req[k.slice(0,7)]||{}).forEach(([uid,days])=>{
+  const q=days&&days[k.slice(8)],st=(FEED.staff||{})[uid];if(!q||!st||!st.name||st.active===false||(q.state!=='must'&&q.state!=='prefer'))return;
+  const n=rosterToSched(st.name,people);if(n===ME||has.has(n))return;has.add(n);
+  const c=r&&r.rec[n]!=null?parseCell(r.rec[n]):null;
+  out.push({n,src:q.state==='must'?'must':'wish',clash:!!c&&c.kind!=='none'&&c.kind!=='off'})});
+ const o={off:0,must:0,wish:1};return out.sort((a,b)=>o[a.src]-o[b.src]);
+}
+/* 月曆上畫誰：許願沒排到、或過去的日子實際有上班，就不畫 */
+const calRest=d=>restOn(d).filter(x=>!x.clash||(x.src==='must'&&ymd(d)>=ymd(new Date())));
+function freeOn(d){const r=dayRec(d);if(!r)return[];const rs=new Set(restOn(d).map(x=>x.n));return r.people.filter(p=>{if(rs.has(p))return false;const c=parseCell(r.rec[p]);return c.kind==='none'}).map(p=>({n:p,plus:/\+/.test(String(r.rec[p]||''))})).sort((a,b)=>b.plus-a.plus)}
 function dayInfoHTML(k,now){
- const d=pYmd(k),cl=isClosed(d),rost=closedByRoster(k),off=offOn(d),st=cl?null:staffing(d),free=cl?[]:freeOn(d);
- const pill=(n,sl)=>`<span class="dpill">${aniHTML(animalKeyOf(n),{sleep:!!sl})}${esc(n)}</span>`;
+ const d=pYmd(k),cl=isClosed(d),rost=closedByRoster(k),all=restOn(d),off=calRest(d),un=all.filter(x=>x.clash&&x.src==='wish'),st=cl?null:staffing(d),free=cl?[]:freeOn(d);
+ const pill=(n,x)=>`<span class="dpill${x&&x.src==='wish'?' wish':''}">${x?napHTML(animalKeyOf(n)):aniHTML(animalKeyOf(n))}${esc(n)}${x&&x.src==='wish'?'<i>許願</i>':x&&x.src==='must'?`<i${x.clash?' class="w"':''}>${x.clash?'必休，但班表有排班':'必休'}</i>`:''}</span>`;
  const on=st?st.rows.filter(x=>x.segs.length).map(x=>esc(x.name)+(x.c.kind==='support'||x.c.kind==='support10'?'（後援）':'')):[];
  const gaps=st?st.gaps:[];
  return`<div class="dinfo"><div class="dih"><b>${cdl(k)}</b>${HOLI[k]?`<span class="lst">${esc(HOLI[k])}</span>`:''}${ROST.tight[k]?`<span class="lst soon">人力吃緊期${ROST.tight[k]!==true&&ROST.tight[k]!=='人力吃緊'?'・'+esc(ROST.tight[k]):''}</span>`:''}<small>點了哪天就看哪天</small>
  ${rost?'<small>（排休系統設的店休）</small>':`<button class="btn2${cl?'':' pri'}" data-closetg="${k}">${cl?'取消店休':'設成店休'}</button>`}</div>
- ${cl?`<p class="tip" style="margin:0">這天店休。店休準備的清單在下面。</p>`:`<div class="dig"><div><small>休假 ${off.length} 人</small><div class="dps">${off.map(n=>pill(n,1)).join('')||'<span class="mu">沒有人休假</span>'}</div></div>
+ ${cl?`<p class="tip" style="margin:0">這天店休。店休準備的清單在下面。</p>`:`<div class="dig"><div><small>休假 ${off.filter(x=>!x.clash).length} 人${off.some(x=>x.clash)?`・${off.filter(x=>x.clash).length} 人劃了必休卻有排班`:''}</small><div class="dps">${off.map(x=>pill(x.n,x)).join('')||'<span class="mu">沒有人休假</span>'}</div>${un.length?`<p class="dun">許願休假，但班表有排班：${un.map(x=>esc(x.n)).join('、')}</p>`:''}</div>
  <div><small>場上 ${st?st.rows.filter(onFloor).length:0} 人${gaps.length?'・'+gaps.map(g=>g.label+'缺 '+g.miss).join('、'):st?'・人力夠':''}</small><div class="dtxt">${on.join('、')||'<span class="mu">班表上沒有這天的資料</span>'}</div></div>
  <div><small>可以找來支援（沒排班、也沒請假）</small><div class="dps">${free.map(x=>pill(x.n)+(x.plus?'<span class="lst ok">想加班</span>':'')).join('')||'<span class="mu">沒有</span>'}</div></div></div>`}</div>`;
 }
-function calMonthHTML(vm,now){
- const y=vm.getFullYear(),m=vm.getMonth(),dim=new Date(y,m+1,0).getDate(),isCur=y===now.getFullYear()&&m===now.getMonth();
- const rl=isCur?routineList(now):[],rBy={};rl.forEach(r=>{(rBy[r.day]=rBy[r.day]||[]).push(r)});
- const dueBy={};listKeys().forEach(k=>{const L=S.lists[k];L.items.forEach(it=>{if(!it.done){const dk=ymd(dueOf(L,it));dueBy[dk]=1}})});
- const groups=closureGroups();
- let h=`<div class="cal2">`;['一','二','三','四','五','六','日'].forEach(w=>h+=`<div class="wd">${w}</div>`);
- const lead=(new Date(y,m,1).getDay()+6)%7;for(let i=0;i<lead;i++)h+=`<div class="c2 blank"></div>`;
- for(let i=1;i<=dim;i++){const d=new Date(y,m,i),k=ymd(d),past=k<ymd(now),isT=k===ymd(now),cl=isClosed(d),c=meOn(d),off=cl?[]:offOn(d),g=cl&&groups.find(x=>x.days.includes(k));
-  const dots=(rBy[i]?`<i class="dr${rBy[i].every(r=>r.done)?' dn':''}"></i>`:'')+((S.memos||[]).some(mm=>memoOn(mm,d))?'<i class="dm"></i>':'')+(dueBy[k]?'<i class="dl"></i>':'');
-  const clab=g?(g.days.length>1&&g.start===k?(isPhone()?'連休':`連休 ${g.days.length} 天`):'店休'):'';
-  const mk=c&&!cl?(c.kind==='work'?'<span class="mw"></span>':c.kind==='support'||c.kind==='support10'?'<span class="ms"></span>':''):'';
-  h+=`<button class="c2${past?' past':''}${isT?' today':''}${cl?' closed':''}${HOLI[k]?' holi':''}${ROST.tight[k]?' tight':''}${MSEL===k?' sel':''}" data-cday="${k}" aria-label="${m+1}/${i}${cl?' 店休':''}${off.length?'，休假 '+off.join('、'):''}"><span class="c2h"><b>${i}</b>${HOLI[k]?'<small>國定</small>':''}<span class="c2d">${dots}</span></span>
-  ${cl?`<span class="c2c">${clab}</span>`:`<span class="c2a">${off.slice(0,isPhone()?2:3).map(n=>aniHTML(animalKeyOf(n),{sleep:true})).join('')}${off.length>(isPhone()?2:3)?`<em>+${off.length-(isPhone()?2:3)}</em>`:''}</span>`}${mk}</button>`}
- h+=`</div><div class="c2leg"><span>${aniHTML('koala',{sleep:true})}小動物＝那天休假（班表上的休）</span><span><i class="lw"></i>妳上班</span><span><i class="lr"></i>例行事項</span><span><i class="lm"></i>有備忘</span><span><i class="ll"></i>清單截止</span><span><i class="lc"></i>斜線＝店休</span>${Object.keys(ROST.tight).length?'<span><i class="lt"></i>人力吃緊期</span>':''}</div>`;
- return h;
+let MPAST=false,MSHEET=false;
+/* 那天缺幾個人：各時段裡缺最多的那段 */
+function lackOf(d){if(!shortStaffed(d))return 0;const st=staffing(d);return st&&st.gaps.length?Math.max(...st.gaps.map(g=>g.miss)):-1}
+function dayThings(d){const k=ymd(d),now=new Date(),out=[];
+ if(ym(d)>=ym(now))routineList(now).filter(r=>r.day===d.getDate()&&(ym(d)>ym(now)||!r.done)).forEach(r=>out.push(['例行',r.name]));
+ (S.memos||[]).filter(m=>memoOn(m,d)).forEach(m=>out.push(['備忘',m.text||m.t||m.name||'備忘']));
+ listKeys().forEach(x=>{const L=S.lists[x];L.items.forEach(it=>{if(!it.done&&ymd(dueOf(L,it))===k)out.push(['截止',it.n||it.name||''])})});return out}
+/* 有資料的範圍：班表、員工劃的休、店休，取最早和最晚的一天 */
+function dataSpan(now){
+ const ks=[ymd(now)];
+ Object.values(S.schedules||{}).forEach(m=>Object.entries(m.days||{}).forEach(([k,r])=>{if(Object.values(r||{}).some(v=>String(v||'').trim()))ks.push(k)}));
+ Object.entries(ROST.req).forEach(([mk,us])=>Object.entries(us||{}).forEach(([u,ds])=>{const st=(FEED.staff||{})[u];if(!st||st.active===false)return;Object.entries(ds||{}).forEach(([d,q])=>{if(q&&(q.state==='must'||q.state==='prefer'))ks.push(mk+'-'+pad(+d))})}));
+ closureGroups().forEach(g=>ks.push(g.start,g.end));
+ ks.sort();const me=ymd(new Date(now.getFullYear(),now.getMonth()+1,0));return[ks[0],ks.at(-1)>me?ks.at(-1):me];
 }
+function monthSum(y,m){let w=0,s=0,h=0;const n=new Date(y,m+1,0).getDate();for(let i=1;i<=n;i++){const c=meOn(new Date(y,m,i));if(!c)continue;if(c.kind==='work'){w++;h+=hoursOf(c)}else if(c.kind==='support'||c.kind==='support10')s++}return S.schedules[y+'-'+pad(m+1)]?`妳上班 ${w} 天${s?`・後援 ${s} 天`:''}・${Math.round(h)} 小時`:'班表還沒匯入'}
+function calMonthHTML(vm,now){
+ const tk=ymd(now),ph=isPhone(),groups=closureGroups(),[d0,d1]=dataSpan(now),mon=ymd(addD(now,-((now.getDay()+6)%7)));
+ const from=MPAST&&d0<mon?d0:mon;
+ let h='';if(d0<mon)h+=`<button class="c2past" data-mpast>${MPAST?'收起過去的日子':`${md(d0)}–${md(ymd(addD(pYmd(mon),-1)))} 已經過了，點開看`}</button>`;
+ for(let c=new Date(+from.slice(0,4),+from.slice(5,7)-1,1);ym(c)<=d1.slice(0,7);c=new Date(c.getFullYear(),c.getMonth()+1,1)){
+  const y=c.getFullYear(),m=c.getMonth(),mk=ym(c),dim=new Date(y,m+1,0).getDate(),a=mk===from.slice(0,7)?+from.slice(8):1,z=mk===d1.slice(0,7)?+d1.slice(8):dim;
+  h+=`<div class="mblk" id="mb-${mk}"><div class="mbh"><b>${m+1} 月</b><span>${monthSum(y,m)}</span></div><div class="cal2 v2">`;
+  ['一','二','三','四','五','六','日'].forEach(w=>h+=`<div class="wd">${w}</div>`);
+  for(let i=0,l=(new Date(y,m,a).getDay()+6)%7;i<l;i++)h+=`<div class="c2 blank"></div>`;
+  for(let i=a;i<=z;i++)h+=cellHTML(new Date(y,m,i),tk,ph,groups);
+  h+='</div></div>'}
+ return h+`<p class="mend">資料到 ${cdl(d1)}</p><div class="c2leg"><span><i class="lk2"></i>人不夠</span><span>${napHTML('koala','wish')}許願休假</span><span><i class="ld2"></i>那天有事</span></div>`;
+}
+function monthChips(now){const[,d1]=dataSpan(now),o=[];for(let c=new Date(now.getFullYear(),now.getMonth(),1);ym(c)<=d1.slice(0,7);c=new Date(c.getFullYear(),c.getMonth()+1,1))o.push(`<button data-mjump="${ym(c)}">${c.getMonth()+1} 月</button>`);return o.length>1?`<div class="mjs">${o.join('')}</div>`:''}
+function cellHTML(d,tk,ph,groups){
+ const k=ymd(d),i=d.getDate(),past=k<tk,cl=isClosed(d),me=meOn(d),g=cl&&groups.find(x=>x.days.includes(k));
+ let off=cl?[]:calRest(d);if(!cl&&me&&me.kind==='off')off=[{n:ME,src:'off'}].concat(off);
+ const lk=past||cl?0:lackOf(d),mx=ph?4:6,sh=off.length>mx?mx-1:off.length,th=!past&&dayThings(d).length;
+ return`<button class="c2${past?' past':''}${k===tk?' today':''}${cl?' closed':''}${ROST.tight[k]?' tight':''}${lk?' lack':''}${MSEL===k&&MSHEET?' sel':''}" data-cday="${k}" aria-label="${md(k)}${cl?' 店休':''}${lk?'，人不夠':''}${off.length?'，休假 '+off.map(x=>x.n).join('、'):''}"><span class="c2h"><b>${i}</b>${lk?`<em class="lk">缺${lk>0?lk:'人'}</em>`:''}${th?'<i class="dt"></i>':''}</span>
+  ${cl?`<span class="c2c">${g&&g.days.length>1&&g.start===k?'連休':'店休'}</span>`:`<span class="c2a">${off.slice(0,sh).map(x=>napHTML(animalKeyOf(x.n),x.clash?'clash':x.src==='wish'?'wish':'')).join('')}${off.length>sh?`<em>+${off.length-sh}</em>`:''}</span>`}</button>`;
+}
+function sheetHTML(now){const d=pYmd(MSEL),th=dayThings(d);
+ return`<div class="msheet"><div class="grab"></div><div class="msn"><button data-mday="-1" aria-label="前一天">‹</button><b>${cdl(MSEL)}</b><button data-mday="1" aria-label="後一天">›</button><button class="mx" data-mday="0" aria-label="關掉">×</button></div>${dayInfoHTML(MSEL,now)}${th.length?`<div class="mth"><small>這天的事</small>${th.map(([a,b])=>`<p><i>${a}</i>${esc(b)}</p>`).join('')}</div>`:''}</div>`}
 function pageMonth(){
  const now=new Date(),vm=new Date(now.getFullYear(),now.getMonth()+MOFF,1),y=vm.getFullYear(),mo=vm.getMonth(),dim=new Date(y,mo+1,0).getDate();
- if(!MSEL||MSEL.slice(0,7)!==ym(vm))MSEL=MOFF===0?ymd(now):ymd(vm);
+ if(!MSEL)MSEL=ymd(now);
  let work=0,sup=0,hrs=0;const wk={};
  for(let i=1;i<=dim;i++){const d=new Date(y,mo,i),c=meOn(d);if(!c)continue;const w=Math.ceil((i+((new Date(y,mo,1).getDay()+6)%7))/7);wk[w]=wk[w]||{w:0,s:0,h:0};if(c.kind==='work'){work++;hrs+=hoursOf(c);wk[w].w++;wk[w].h+=hoursOf(c)}if(c.kind==='support'||c.kind==='support10'){sup++;wk[w].s++}}
  const left=MOFF===0?dim-now.getDate():null;
  let h=`<div class="phead mhead2" style="view-transition-name:card-month"><span class="eb">This month</span><div class="mh2"><h1>${mo+1} 月</h1><span>${MOFF===0?`今天 ${md(ymd(now))}・這個月還有 ${left} 天`:`${y} 年 ${mo+1} 月`}</span></div>
  <div class="mstat">${S.schedules[ym(vm)]?`<span>本月妳上班 <b>${work}</b> 天</span><i>｜</i><span>後援 <b>${sup}</b> 天</span><i>｜</i><span><b>${Math.round(hrs)}</b> 小時</span>`:'<span>這個月的班表還沒匯入</span>'}${clkLive()?'<span class="lst late">打卡要確認</span>':''}<button class="mdet" data-mdet>${MDET?'收起來':'看明細 ›'}</button></div>
  ${MDET?`<div class="mdetail">${Object.keys(wk).length?Object.entries(wk).map(([w,x])=>`<span>第 ${w} 週：上班 ${x.w} 天、後援 ${x.s} 天、${Math.round(x.h*10)/10} 小時</span>`).join(''):'<span>還沒有班</span>'}<span class="mu">打卡上線後，這裡也會列實際工時和要確認的筆數。</span></div>`:''}</div>`;
- h+=`<div class="bgrid fx"><div class="panel" data-rv data-blk="cal" data-bname="月曆" data-pc="12" data-ph="2"><div class="ph mcalh"><div class="msw"><button data-moff="-1" aria-label="上個月">‹</button><b>${y} 年 ${mo+1} 月</b><button data-moff="1" aria-label="下個月">›</button>${MOFF!==0?'<button class="btn2" data-moff="0">回到本月</button>':''}</div><span>點一天看那天的人力</span></div>${calMonthHTML(vm,now)}${dayInfoHTML(MSEL,now)}</div>`;
+ h+=`<div class="bgrid fx"><div class="panel" data-rv data-blk="cal" data-bname="月曆" data-pc="12" data-ph="2"><div class="ph mcalh"><b>休假月曆</b>${monthChips(now)}</div>${calMonthHTML(vm,now)}${MSHEET?sheetHTML(now):''}</div>`;
  // 例行
  const rl=routineList(now),dn=rl.filter(r=>r.done).length;
  let rt=`<div class="panel" data-rv data-blk="rout" data-bname="例行事項" data-pc="4" data-ph="2"><div class="ph"><b>例行事項</b><span>${dn} / ${rl.length} 完成</span></div>`;
@@ -3484,8 +3559,11 @@ function pageMonth(){
 }
 function setClosed(k,on){S.closed=S.closed||{};if(on)S.closed[k]=1;else delete S.closed[k];for(const x in stCache)delete stCache[x];ensureLists();save();finSig=''}
 function bindMonth(root){
- root.querySelectorAll('[data-moff]').forEach(b=>b.onclick=e=>{e.stopPropagation();const v=+b.dataset.moff;MOFF=v===0?0:MOFF+v;MSEL='';renderPage({calm:true})});
- root.querySelectorAll('[data-cday]').forEach(b=>b.onclick=e=>{e.stopPropagation();MSEL=b.dataset.cday;renderPage({calm:true})});
+ root.querySelectorAll('[data-moff]').forEach(b=>b.onclick=e=>{e.stopPropagation();const v=+b.dataset.moff;MOFF=v===0?0:MOFF+v;MSEL='';renderPage({calm:true});const mk=ym(new Date(new Date().getFullYear(),new Date().getMonth()+MOFF,1));if(!ROST.done[mk])rosterExtras().then(()=>{if(PAGE==='month')renderPage({calm:true})})});
+ root.querySelectorAll('[data-cday]').forEach(b=>b.onclick=e=>{e.stopPropagation();MSEL=b.dataset.cday;MSHEET=true;renderPage({calm:true})});
+ root.querySelectorAll('[data-mjump]').forEach(b=>b.onclick=e=>{e.stopPropagation();const t=document.getElementById('mb-'+b.dataset.mjump);if(t)scrollTo({top:t.getBoundingClientRect().top+scrollY-96,behavior:ANIM_OK()?'smooth':'auto'})});
+ root.querySelectorAll('[data-mpast]').forEach(b=>b.onclick=e=>{e.stopPropagation();MPAST=!MPAST;renderPage({calm:true})});
+ root.querySelectorAll('[data-mday]').forEach(b=>b.onclick=e=>{e.stopPropagation();const v=+b.dataset.mday;if(!v)MSHEET=false;else MSEL=ymd(addD(pYmd(MSEL),v));renderPage({calm:true})});
  root.querySelectorAll('[data-closetg]').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.closetg,on=!isClosed(k);setClosed(k,on);if(on){ensureLists();const L=Object.keys(S.lists).find(x=>S.lists[x].auto&&S.lists[x].date<=k&&S.lists[x].end>=k);if(L)LSEL=L}renderNav();renderPage({calm:true});toast(on?`${md(k)} 設成店休，店休準備的清單出現了`:`${md(k)} 取消店休`)});
  root.querySelectorAll('[data-mdet]').forEach(b=>b.onclick=e=>{e.stopPropagation();MDET=!MDET;renderPage({calm:true})});
 }
