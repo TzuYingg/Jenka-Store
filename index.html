@@ -2635,6 +2635,18 @@ function shopFit(){const sl=$('kshopSlot');if(!sl)return;sl.style.marginLeft='0p
  const r=sl.getBoundingClientRect(),W=document.documentElement.clientWidth;sl.style.width=W+'px';sl.style.marginLeft=(-r.left)+'px';sl.style.marginTop=(-(r.top+scrollY))+'px'}
 addEventListener('resize',()=>{if($('kshopSlot'))shopFit()});
 addEventListener('scroll',()=>{if(document.body.classList.contains('shopnav')&&scrollY>40)document.body.classList.remove('shopnav')},{passive:true});
+/* 電腦：滑鼠移到畫面最上面任何一處，選單就滑下來；移開一下子就收回去（手機照舊點右上角） */
+let NAVHOV=false,NAVT=0;
+addEventListener('pointermove',e=>{
+ if(e.pointerType!=='mouse')return;const c=document.body.classList;
+ if(!c.contains('shophome')||!c.contains('shopfull')){NAVHOV=false;clearTimeout(NAVT);NAVT=0;return}
+ const bar=document.querySelector('.top'),open=c.contains('shopnav');
+ if(!open){NAVHOV=false;if(e.clientY<=56&&!e.buttons){NAVHOV=true;c.add('shopnav')}return}
+ if(!NAVHOV)return;
+ const pp=$('pinPanel'),stay=e.clientY<=(bar?bar.offsetHeight:70)+24||(pp&&pp.classList.contains('open'))||$('modal').classList.contains('on');
+ if(stay){clearTimeout(NAVT);NAVT=0}
+ else if(!NAVT)NAVT=setTimeout(()=>{NAVT=0;if(NAVHOV){NAVHOV=false;document.body.classList.remove('shopnav')}},350);
+},{passive:true,capture:true});
 addEventListener('shop3d',()=>{if(PAGE==='today'&&!EDIT)shopAttach()});
 setInterval(()=>{if(PAGE==='today'&&!document.hidden)shopPush()},20000);
 function shopPush(){if(window.Shop3D&&SHOPHOST&&SHOPHOST.isConnected)try{Shop3D.update(shopData())}catch(e){console.error(e)}}
